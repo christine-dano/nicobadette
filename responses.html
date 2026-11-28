@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Listahan ng mga Bisita — Nico &amp; Badette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+  body{background:var(--cream)}
+  .admin{max-width:1100px;margin:auto;padding:50px 5% 80px}
+  .admin-head{text-align:center;margin-bottom:34px}
+  .admin-head .script{font-size:44px;color:var(--rose);margin:0;line-height:1.2}
+  .admin-head h1{font-size:clamp(32px,5vw,46px)}
+  .admin-head a{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+  .banner{background:var(--blush);color:#6b343c;border-radius:12px;padding:14px 18px;margin-bottom:24px;font-size:14px}
+  .banner code{background:#fff8;padding:1px 6px;border-radius:4px}
+  .login{max-width:380px;margin:30px auto;display:flex;flex-direction:column;gap:12px;text-align:center}
+  .login input{border:1px solid #d8ccb6;border-radius:12px;padding:14px 16px;font:15px var(--sans);background:#fff}
+  .login p{font:italic 17px var(--serif);color:var(--muted);margin:0}
+  .err{color:#9b3a45;font:italic 16px var(--serif);min-height:20px;margin:0}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:26px}
+  .stat{background:#fff;border:1px solid #ebe2d2;border-radius:16px;padding:18px 16px;text-align:center}
+  .stat strong{display:block;font:500 40px/1 var(--serif);color:var(--forest)}
+  .stat span{font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
+  .stat em{display:block;font:italic 14px var(--serif);color:var(--muted);margin-top:4px;min-height:18px}
+  .pill.title{background:#eef1ea;color:#4a5e4c}
+  td.num{white-space:nowrap;font:500 17px var(--serif)}
+  .stat.yes strong{color:#4f7a52}.stat.no strong{color:#a5525c}.stat.wait strong{color:var(--gold)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .tabs button{border:1px solid #d8ccb6;background:#fff;border-radius:999px;padding:8px 14px;font:500 11px var(--sans);letter-spacing:.5px;cursor:pointer;color:var(--ink)}
+  .tabs button.active{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .tools input{border:1px solid #d8ccb6;border-radius:999px;padding:9px 16px;font:13px var(--sans);min-width:200px}
+  .tools .btn{padding:10px 16px}
+  .table-wrap{background:#fff;border:1px solid #ebe2d2;border-radius:16px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:14px 16px;border-bottom:1px solid #ebe2d2;background:#fcfaf6;position:sticky;top:0}
+  td{padding:13px 16px;border-bottom:1px solid #f2ece1;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.name{font:500 18px var(--serif)}
+  td.msg{max-width:300px;font:italic 15px/1.45 var(--serif);color:var(--muted);white-space:pre-wrap}
+  td.when{white-space:nowrap;color:var(--muted);font-size:12px}
+  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+  .pill.yes{background:#e1ecdb;color:#3e6a42}.pill.no{background:#f5dfe0;color:#93414b}.pill.wait{background:#f3ead8;color:#8a6c3d}
+  .pill.role{background:var(--blush);color:#7a3d46}.pill.off{background:#eee;color:#666}
+  .empty{text-align:center;padding:40px;font:italic 18px var(--serif);color:var(--muted)}
+  .note{font:italic 15px var(--serif);color:var(--muted);margin-top:14px;text-align:center}
+  @media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stat:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="admin">
+  <div class="admin-head">
+    <p class="script">Nico &amp; Badette</p>
+    <h1>Listahan ng mga Bisita</h1>
+    <a href="index.html">← Bumalik sa website</a>
+  </div>
+
+  <div class="banner" id="localBanner" hidden>
+    <b>Test mode:</b> walang nakakabit na Google Sheet (<code>RSVP_ENDPOINT</code> sa guest-list.js ay blangko).
+    Ang mga tugon na makikita rito ay galing lamang sa browser na ito. Sundin ang mga hakbang sa <code>google-sheet-script.js</code> bago ibahagi ang website.
+  </div>
+
+  <form class="login" id="login" hidden>
+    <p>Ilagay ang inyong admin key upang makita ang mga tugon.</p>
+    <input type="password" id="keyInput" placeholder="Admin key" autocomplete="current-password" required>
+    <button class="btn btn-solid" type="submit">Tingnan ang mga Tugon</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+
+  <div id="dashboard" hidden>
+    <div class="stats">
+      <div class="stat"><strong id="sInvited">0</strong><span>Inimbitahang tao</span><em id="sInvitedSub"></em></div>
+      <div class="stat yes"><strong id="sYes">0</strong><span>Tao na dadalo</span><em id="sYesSub"></em></div>
+      <div class="stat no"><strong id="sNo">0</strong><span>Hindi dadalo</span><em id="sNoSub"></em></div>
+      <div class="stat wait"><strong id="sWait">0</strong><span>Wala pang tugon</span><em id="sWaitSub"></em></div>
+      <div class="stat"><strong id="sSeats">0</strong><span>Kasama ng sponsor (+1)</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button data-f="all" class="active">Lahat</button>
+        <button data-f="yes">Dadalo</button>
+        <button data-f="no">Hindi dadalo</button>
+        <button data-f="wait">Wala pang tugon</button>
+        <button data-f="sponsor">Ninong &amp; Ninang</button>
+      </div>
+      <div class="tools">
+        <input type="search" id="filterText" placeholder="Hanapin ang pangalan...">
+        <button class="btn btn-outline" id="refreshBtn" type="button">I-refresh</button>
+        <button class="btn btn-solid" id="csvBtn" type="button">I-download (CSV)</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pangalan</th><th>Tungkulin</th><th>Tugon</th><th>Bilang</th><th>Kasama (+1)</th><th>Mensahe</th><th>Petsa ng tugon</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note" id="offListNote" hidden></p>
+  </div>
+</div>
+
+<script src="guest-list.js?v=3"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const endpoint = typeof RSVP_ENDPOINT !== 'undefined' ? String(RSVP_ENDPOINT).trim() : '';
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const roleOf = (r) => (['ninong', 'ninang'].includes(String(r).toLowerCase()) ? String(r).toLowerCase() : 'guest');
+  const guests = (typeof GUEST_LIST !== 'undefined' ? GUEST_LIST : []).map((g) => {
+    const role = roleOf(g.role);
+    const listed = Math.max(1, Math.min(20, parseInt(g.seats, 10) || 1));
+    return {
+      name: String(g.name).trim(),
+      role,
+      seats: role === 'guest' ? listed : 2,          // ninong/ninang always count as 2
+      couple: role !== 'guest' && listed > 1,        // "Mr. & Mrs." sponsor = the 2 already
+      title: g.title ? String(g.title).trim() : '',
+    };
+  });
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  let people = [];
+  let filter = 'all';
+
+  async function load(key) {
+    let responses;
+    if (!endpoint) {
+      responses = JSON.parse(localStorage.getItem('nb_rsvp_local') || '[]');
+    } else {
+      const res = await fetch(endpoint + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'error');
+      responses = data.rows;
+    }
+    build(responses);
+  }
+
+  function build(responses) {
+    const byName = new Map();
+    responses.forEach((r) => byName.set(norm(r.name), r));
+
+    people = guests.map((g) => {
+      const r = byName.get(norm(g.name));
+      byName.delete(norm(g.name));
+      const sponsor = g.role !== 'guest';
+      const yes = r && r.attending === 'yes';
+      return {
+        name: g.name, role: g.role, title: g.title, seats: g.seats, couple: g.couple, onList: true,
+        status: r ? (yes ? 'yes' : 'no') : 'wait',
+        // never count more people than the invitation allows
+        count: !yes ? 0 : sponsor ? 2 : Math.min(g.seats, Math.max(1, parseInt(r.count, 10) || 1)),
+        plusOne: yes && sponsor ? (r.plusOne || '') : '',
+        message: r ? r.message || '' : '',
+        time: r ? r.time : '',
+      };
+    });
+    // Answers from names that are not on the guest list (typo or uninvited)
+    byName.forEach((r) => people.push({
+      name: r.name, role: 'guest', title: '', seats: 1, onList: false, count: 0,
+      status: r.attending === 'yes' ? 'yes' : 'no', plusOne: '', message: r.message || '', time: r.time,
+    }));
+
+    const listed = people.filter((p) => p.onList);
+    const sum = (arr, f) => arr.reduce((t, p) => t + f(p), 0);
+    const yes = listed.filter((p) => p.status === 'yes');
+    const no = listed.filter((p) => p.status === 'no');
+    const wait = listed.filter((p) => p.status === 'wait');
+    // every single ninong/ninang who is coming brings 1 companion (named or not)
+    const plusOnes = yes.filter((p) => p.role !== 'guest' && !p.couple).length;
+    $('sInvited').textContent = sum(listed, (p) => p.seats);
+    $('sInvitedSub').textContent = plural(listed.length, 'imbitasyon', 'imbitasyon');
+    $('sYes').textContent = sum(yes, (p) => p.count);
+    $('sYesSub').textContent = 'mula sa ' + plural(yes.length, 'imbitasyon', 'imbitasyon');
+    $('sNo').textContent = sum(no, (p) => p.seats);
+    $('sNoSub').textContent = plural(no.length, 'imbitasyon', 'imbitasyon');
+    $('sWait').textContent = sum(wait, (p) => p.seats);
+    $('sWaitSub').textContent = plural(wait.length, 'imbitasyon', 'imbitasyon');
+    $('sSeats').textContent = plusOnes;
+
+    const off = people.length - listed.length;
+    $('offListNote').hidden = !off;
+    $('offListNote').textContent = off ? off + ' tugon ang galing sa pangalang wala sa guest-list.js (minarkahang "Wala sa listahan"). Hindi sila kasama sa bilang sa itaas.' : '';
+
+    $('login').hidden = true;
+    $('dashboard').hidden = false;
+    render();
+  }
+
+  function render() {
+    const q = norm($('filterText').value);
+    const order = { yes: 0, wait: 1, no: 2 };
+    const list = people.filter((p) => {
+      if (filter === 'sponsor' && p.role === 'guest') return false;
+      if (['yes', 'no', 'wait'].includes(filter) && p.status !== filter) return false;
+      return !q || norm(p.name + ' ' + p.plusOne).includes(q);
+    }).sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name));
+
+    const tbody = $('rows');
+    tbody.innerHTML = '';
+    if (!list.length) {
+      const tr = document.createElement('tr');
+      const td = cell(tr, 'Walang tugmang bisita.', 'empty'); td.colSpan = 7;
+      tbody.appendChild(tr); return;
+    }
+    list.forEach((p) => {
+      const tr = document.createElement('tr');
+      cell(tr, p.name, 'name');
+      const roleTd = cell(tr, '');
+      if (!p.onList) roleTd.appendChild(pill('Wala sa listahan', 'off'));
+      else if (p.role !== 'guest') roleTd.appendChild(pill(p.title || (p.role === 'ninong' ? 'Ninong' : 'Ninang'), 'role'));
+      else if (p.title) roleTd.appendChild(pill(p.title, 'title'));
+      else roleTd.textContent = 'Bisita';
+      cell(tr, '').appendChild(pill({ yes: 'Dadalo', no: 'Hindi dadalo', wait: 'Wala pang tugon' }[p.status], p.status));
+      const sponsor = p.role !== 'guest';
+      cell(tr, p.status === 'yes' ? p.count + (p.seats > 1 && !sponsor ? ' / ' + p.seats : '') : (p.status === 'wait' && p.seats > 1 ? '— / ' + p.seats : '—'), 'num');
+      cell(tr, p.plusOne || (p.status === 'yes' && sponsor && !p.couple ? '(hindi pa nakasaad)' : '—'));
+      cell(tr, p.message, 'msg');
+      cell(tr, p.time ? new Date(p.time).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '—', 'when');
+      tbody.appendChild(tr);
+    });
+  }
+
+  function cell(tr, text, cls) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    tr.appendChild(td);
+    return td;
+  }
+  function pill(text, cls) {
+    const s = document.createElement('span');
+    s.className = 'pill ' + cls;
+    s.textContent = text;
+    return s;
+  }
+
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+    render();
+  });
+  $('filterText').addEventListener('input', render);
+
+  $('csvBtn').addEventListener('click', () => {
+    const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const label = { yes: 'Dadalo', no: 'Hindi dadalo', wait: 'Wala pang tugon' };
+    const lines = [['Pangalan', 'Tungkulin', 'Papel', 'Tugon', 'Bilang na dadalo', 'Upuang nakalaan', 'Kasama (+1)', 'Mensahe', 'Petsa', 'Nasa listahan'].map(esc).join(',')];
+    people.forEach((p) => lines.push([p.name, p.role, p.title, label[p.status], p.count, p.seats, p.plusOne, p.message, p.time, p.onList ? 'oo' : 'hindi'].map(esc).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nico-badette-rsvp.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('refreshBtn').addEventListener('click', () => {
+    load(sessionStorage.getItem('nb_admin_key') || '').catch(showLogin);
+  });
+
+  function showLogin(err) {
+    $('dashboard').hidden = true;
+    $('login').hidden = false;
+    if (err) {
+      $('loginErr').textContent = String(err.message) === 'unauthorized'
+        ? 'Mali ang admin key.' : 'Hindi makakonekta sa Google Sheet. Pakisuri ang RSVP_ENDPOINT.';
+    }
+  }
+
+  $('login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = $('keyInput').value;
+    $('loginErr').textContent = 'Kinukuha ang mga tugon...';
+    load(key).then(() => {
+      sessionStorage.setItem('nb_admin_key', key);
+      $('loginErr').textContent = '';
+    }).catch(showLogin);
+  });
+
+  if (!endpoint) {
+    $('localBanner').hidden = false;
+    load('');
+  } else if (sessionStorage.getItem('nb_admin_key')) {
+    load(sessionStorage.getItem('nb_admin_key')).catch(showLogin);
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

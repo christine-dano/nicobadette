@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4e6863">
+<meta name="description" content="Nico & Badette — Sabado, Enero 23, 2027 · Kawayan Eco Park">
+<title>Nico &amp; Badette — Araw ng Pag-iisang Dibdib</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body class="locked">
+
+<!-- Reusable botanical drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sprig" viewBox="0 0 120 60">
+    <path d="M6 52 C34 46 64 32 112 11" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M22 48 q0 -15 13 -19 q0 13 -13 19z"/>
+    <path d="M30 47 q12 9 24 3 q-12 -8 -24 -3z"/>
+    <path d="M46 40 q1 -15 14 -18 q-1 13 -14 18z"/>
+    <path d="M55 37 q12 8 23 1 q-12 -6 -23 -1z"/>
+    <path d="M70 31 q2 -14 15 -16 q-2 12 -15 16z"/>
+    <path d="M80 26 q11 6 21 -1 q-11 -5 -21 1z"/>
+    <g transform="translate(112 11)">
+      <circle r="3.6" cx="0" cy="-4.4"/><circle r="3.6" cx="4.2" cy="-1.4"/><circle r="3.6" cx="2.6" cy="3.6"/>
+      <circle r="3.6" cx="-2.6" cy="3.6"/><circle r="3.6" cx="-4.2" cy="-1.4"/>
+      <circle r="2" fill="#f5ecdc"/>
+    </g>
+  </symbol>
+  <symbol id="bloom" viewBox="-12 -12 24 24">
+    <circle r="4.4" cx="0" cy="-5.4"/><circle r="4.4" cx="5.1" cy="-1.7"/><circle r="4.4" cx="3.2" cy="4.4"/>
+    <circle r="4.4" cx="-3.2" cy="4.4"/><circle r="4.4" cx="-5.1" cy="-1.7"/>
+    <circle r="2.4" fill="#f5ecdc"/>
+  </symbol>
+  <!-- Dress code drawings (black pants use currentColor) -->
+  <symbol id="look-barong" viewBox="0 0 60 90">
+    <path d="M22 8l8 6 8-6 11 5 7 37-7 2-6-27v29H17V25l-6 27-7-2 7-37z"/>
+    <path d="M30 14v24"/><circle cx="30" cy="20" r=".9"/><circle cx="30" cy="27" r=".9"/><circle cx="30" cy="34" r=".9"/>
+    <path d="M23 21c2.5 3 2.5 8 0 11M37 21c-2.5 3-2.5 8 0 11M20 46h20M9 46l5 1M51 46l-5 1"/>
+    <path d="M18 54h24l-1 32h-8l-3-24-3 24h-8z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="look-polo" viewBox="0 0 60 90">
+    <path d="M23 9l7 6 7-6 11 5 5 12-8 3-3-6v31H18V23l-3 6-8-3 5-12z"/>
+    <path d="M23 9l2 7 5-1M37 9l-2 7-5-1M30 15v9"/><circle cx="30" cy="19" r=".8"/><circle cx="30" cy="23" r=".8"/>
+    <path d="M18 54h24l-1 32h-8l-3-24-3 24h-8z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="look-filipiniana" viewBox="0 0 60 90">
+    <path d="M24 14q6 4 12 0l1 18 11 54H12l11-54z"/>
+    <path d="M24 14Q14 4 8 16q8 6 16 2M36 14q10-10 16 2-8 6-16 2"/>
+    <path d="M23 32q7 3 14 0M17 60q13 3 26 0M14 75q16 3 32 0"/>
+  </symbol>
+  <symbol id="look-gown" viewBox="0 0 60 90">
+    <path d="M25 6v10M35 6v10"/>
+    <path d="M24 16q6 4 12 0l1 16 11 54H12l11-54z"/>
+    <path d="M23 32q7 3 14 0M28 38l-4 46M32 38l4 46"/>
+  </symbol>
+
+  <!-- ===== Watercolor countryside (mountains, rice fields, bahay kubo, palms, couple) ===== -->
+  <defs>
+    <filter id="wc" x="-5%" y="-15%" width="110%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.7"/>
+    </filter>
+    <filter id="wcSoft" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="mistBlur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="12"/></filter>
+    <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6b7bd"/><stop offset="1" stop-color="#dbe2df"/></linearGradient>
+    <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ca2a7"/><stop offset="1" stop-color="#c8d3cd"/></linearGradient>
+    <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9789"/><stop offset="1" stop-color="#b3bf9f"/></linearGradient>
+    <linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3ad77"/><stop offset="1" stop-color="#cdc78f"/></linearGradient>
+    <linearGradient id="gField" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c387"/><stop offset="1" stop-color="#e0d9a9"/></linearGradient>
+  </defs>
+
+  <symbol id="palm" viewBox="0 0 100 120" overflow="visible">
+    <path d="M48 120Q43 75 56 30" fill="none" stroke="#8b7457" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#6f8b5e">
+      <path d="M56 30Q30 18 8 42Q32 28 56 33Z"/><path d="M56 30Q34 6 10 10Q36 14 56 32Z"/>
+      <path d="M56 30Q46 8 36-6Q52 10 57 31Z"/><path d="M56 30Q66 2 86-2Q66 12 57 31Z"/>
+      <path d="M56 30Q80 14 98 20Q78 22 57 32Z"/><path d="M56 30Q82 26 96 48Q78 32 56 33Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="kubo" viewBox="0 0 90 80" overflow="visible">
+    <path d="M18 52v22M44 52v22M70 52v22M28 52l-6 22M35 52l-6 22M25 59h8M23 66h8" stroke="#7b6142" stroke-width="2.4" fill="none"/>
+    <rect x="10" y="48" width="70" height="5" fill="#8d6d48"/>
+    <rect x="14" y="26" width="62" height="24" fill="#d2b282"/>
+    <path d="M14 34h62M14 42h62" stroke="#b89466" stroke-width="1" opacity=".7"/>
+    <rect x="24" y="31" width="11" height="17" fill="#6e5638"/>
+    <rect x="46" y="31" width="20" height="9" fill="#6e5638"/>
+    <path d="M0 28L45-6 90 28Q45 22 0 28Z" fill="#a57f4c"/>
+    <path d="M8 24L45-2M22 26L45 2M68 26L45 2M82 24L45-2M45-6V24" stroke="#86643a" stroke-width="1" opacity=".55" fill="none"/>
+  </symbol>
+
+  <symbol id="land" viewBox="0 0 1200 400">
+    <g filter="url(#wc)">
+      <path fill="url(#gFar)" opacity=".85" d="M-40 230Q60 190 120 205Q190 150 250 140Q300 130 350 165Q420 110 480 100Q540 92 600 140Q660 120 720 98Q790 80 850 135Q920 120 980 140Q1050 100 1110 115Q1160 125 1200 150H1240V450H-40Z"/>
+      <path fill="url(#gMid)" opacity=".9" d="M-40 270Q80 220 160 235Q240 200 300 215Q380 175 460 205Q540 230 620 195Q700 165 780 200Q860 235 940 210Q1020 180 1100 215Q1160 235 1200 225H1240V450H-40Z"/>
+    </g>
+    <ellipse cx="600" cy="262" rx="720" ry="20" fill="#fff" opacity=".6" filter="url(#mistBlur)"/>
+    <g filter="url(#wc)">
+      <path fill="url(#gNear)" d="M-40 300Q120 260 240 285Q360 305 480 275Q600 250 720 280Q840 305 960 270Q1080 245 1200 275H1240V450H-40Z"/>
+      <g fill="#748d7c" opacity=".7">
+        <ellipse cx="430" cy="282" rx="16" ry="8"/><ellipse cx="452" cy="285" rx="11" ry="6"/>
+        <ellipse cx="760" cy="286" rx="18" ry="8"/><ellipse cx="905" cy="279" rx="13" ry="7"/>
+        <ellipse cx="640" cy="262" rx="12" ry="6"/>
+      </g>
+      <path fill="url(#gHill)" d="M-40 330Q150 300 300 322Q450 340 600 318Q760 296 900 325Q1050 345 1200 315H1240V450H-40Z"/>
+      <path fill="url(#gField)" d="M-40 355Q300 335 600 352Q900 368 1200 345H1240V450H-40Z"/>
+    </g>
+    <g stroke="#a9a56b" stroke-width="1.4" fill="none" opacity=".45">
+      <path d="M-40 364Q300 346 600 360Q900 374 1200 352"/>
+      <path d="M-40 376Q300 360 600 372Q900 386 1200 366"/>
+      <path d="M-40 389Q300 375 600 386Q900 398 1200 380"/>
+    </g>
+    <g filter="url(#wcSoft)">
+      <g fill="#7f9671">
+        <ellipse cx="88" cy="324" rx="24" ry="12"/><ellipse cx="335" cy="321" rx="26" ry="13"/>
+        <ellipse cx="965" cy="334" rx="30" ry="14"/><ellipse cx="1008" cy="338" rx="20" ry="10"/>
+      </g>
+      <use href="#kubo" x="110" y="248" width="90" height="80"/>
+      <use href="#palm" x="222" y="236" width="70" height="84"/>
+      <use href="#palm" x="268" y="258" width="55" height="66"/>
+      <use href="#palm" x="1030" y="244" width="72" height="90"/>
+      <use href="#palm" x="1092" y="264" width="58" height="70"/>
+    </g>
+  </symbol>
+
+  <!-- faceless watercolor couple: groom in barong, bride in gown with veil -->
+  <symbol id="couple" viewBox="0 0 120 200" overflow="visible">
+    <ellipse cx="62" cy="196" rx="52" ry="5" fill="#8e956a" opacity=".35"/>
+    <path d="M76 30Q60 100 64 196H104Q104 110 90 30Z" fill="#fff" opacity=".55"/>
+    <path d="M28 120H54L53 192H43L41 140 39 192H29Z" fill="#2e3034"/>
+    <path d="M26 57L18 112 25 114 31 70Z" fill="#ece5d5"/>
+    <path d="M26 56Q40 49 54 56L57 124Q40 127 23 124Z" fill="#f4efe2" stroke="#d9cfba"/>
+    <path d="M40 58V100M34 62q-3 8 0 16M46 62q3 8 0 16" stroke="#d3c7ae" fill="none"/>
+    <path d="M54 57L64 100 59 104 50 72Z" fill="#ece5d5"/>
+    <rect x="36" y="44" width="8" height="10" fill="#d4ab84"/>
+    <circle cx="40" cy="38" r="12" fill="#d8b18b"/>
+    <path d="M28 37Q27 22 40 22Q53 22 52 37Q48 28 40 29Q32 29 28 37Z" fill="#2f2722"/>
+    <circle cx="21" cy="115" r="3" fill="#d4ab84"/>
+    <path d="M70 86H94Q110 140 118 196H46Q56 140 70 86Z" fill="#fbf9f3" stroke="#e3ddd0"/>
+    <path d="M78 96Q72 140 66 194M86 96Q90 140 96 194" stroke="#ebe5d8" fill="none"/>
+    <path d="M71 56Q82 51 93 56L94 88H70Z" fill="#fbf9f3" stroke="#e3ddd0"/>
+    <path d="M71 58L63 100 67 102 74 70Z" fill="#dcb893"/>
+    <circle cx="63" cy="102" r="3.2" fill="#d4ab84"/>
+    <rect x="78" y="45" width="7" height="9" fill="#d4ab84"/>
+    <circle cx="82" cy="40" r="11" fill="#dcb893"/>
+    <path d="M71 41Q70 27 82 27Q94 27 93 41Q90 33 82 33Q74 33 71 41Z" fill="#4a382c"/>
+    <circle cx="90" cy="30" r="5" fill="#4a382c"/>
+    <path d="M93 58L96 92 91 93 88 70Z" fill="#dcb893"/>
+    <g>
+      <ellipse cx="84" cy="101" rx="5" ry="3" fill="#7d9468" transform="rotate(-30 84 101)"/>
+      <ellipse cx="97" cy="101" rx="5" ry="3" fill="#7d9468" transform="rotate(30 97 101)"/>
+      <circle cx="87" cy="95" r="4" fill="#fffdf6" stroke="#e4ddcc" stroke-width=".6"/>
+      <circle cx="94" cy="95" r="4" fill="#fffdf6" stroke="#e4ddcc" stroke-width=".6"/>
+      <circle cx="90.5" cy="90" r="4" fill="#f5efe0" stroke="#e4ddcc" stroke-width=".6"/>
+      <path d="M90 99v10" stroke="#7d9468" stroke-width="2"/>
+    </g>
+  </symbol>
+
+  <!-- simple mountain ridges for section edges (colour comes from CSS) -->
+  <symbol id="ridges" viewBox="0 0 1200 200" preserveAspectRatio="none">
+    <g filter="url(#wc)" fill="currentColor">
+      <path opacity=".35" d="M-40 120Q100 70 200 90Q300 40 400 70Q500 30 600 60Q700 20 800 65Q900 45 1000 75Q1100 50 1200 80H1240V250H-40Z"/>
+      <path opacity=".6" d="M-40 150Q150 110 300 135Q450 95 600 125Q750 150 900 115Q1050 90 1200 130H1240V250H-40Z"/>
+      <path style="fill:var(--ridge-near,currentColor)" d="M-40 178Q200 150 400 168Q600 186 800 160Q1000 140 1200 166H1240V250H-40Z"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="petals" id="petals" aria-hidden="true"></div>
+
+<!-- ========== OPENING ENVELOPE ========== -->
+<div class="opening" id="opening">
+  <div class="scene opening-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="745" y="252" width="66" height="110"/></svg></div>
+  <div class="opening-inner">
+    <p class="eyebrow light">ISANG PAGDIRIWANG NG PAG-IBIG</p>
+    <p class="script opening-names">Nico &amp; Badette</p>
+
+    <button class="envelope" id="envelope" aria-label="Buksan ang paanyaya">
+      <span class="env-back"></span>
+      <span class="env-letter">
+        <span class="eyebrow">ISANG PAANYAYA</span>
+        <span class="letter-title">Kayo ay<br>Inaanyayahan</span>
+        <span class="letter-date">23 · ENERO · 2027</span>
+      </span>
+      <span class="env-front"></span>
+      <span class="env-flap"></span>
+      <span class="seal"><span>N<i>&amp;</i>B</span></span>
+    </button>
+
+    <button class="open-button" id="openInvitation">Buksan ang Paanyaya</button>
+    <p class="opening-hint">Pindutin ang sobre upang makita ang buong paanyaya</p>
+  </div>
+</div>
+
+<!-- ========== HEADER ========== -->
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="#home">N<span>&amp;</span>B</a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Buksan ang menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  <nav id="mainNav">
+    <a href="#details">Ang Araw</a>
+    <a href="#program">Programa</a>
+    <a href="#attire">Kasuotan</a>
+    <a href="#story">Ang Aming Kuwento</a>
+    <a href="#gallery">Mga Larawan</a>
+    <a href="#location">Lokasyon</a>
+    <a href="#rsvp" class="nav-rsvp">RSVP</a>
+  </nav>
+</header>
+
+<main>
+<!-- ========== HERO ========== -->
+<section class="hero" id="home">
+  <div class="scene hero-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="520" y="246" width="66" height="110"/></svg></div>
+
+  <div class="hero-inner reveal">
+    <p class="eyebrow">SA PAG-IBIG NA WALANG HANGGAN</p>
+    <svg class="wreath" viewBox="0 0 260 70" aria-hidden="true">
+      <use href="#sprig" x="0" y="8" width="120" height="60"/>
+      <use href="#sprig" x="0" y="8" width="120" height="60" transform="translate(260 0) scale(-1 1)"/>
+      <use href="#bloom" x="118" y="44" width="24" height="24" class="wreath-bloom"/>
+    </svg>
+    <p class="script hero-script">Malugod namin kayong inaanyayahan</p>
+    <h1>Nico <span class="amp">&amp;</span> Badette</h1>
+    <div class="ornament"><i></i><svg aria-hidden="true"><use href="#bloom"/></svg><i></i></div>
+    <p class="hero-date">SABADO <b>·</b> IKA-23 NG ENERO <b>·</b> 2027</p>
+    <p class="hero-place">Kawayan Eco Park</p>
+    <a class="scroll-cue" href="#details"><span>Tuklasin ang aming araw</span><i></i></a>
+  </div>
+</section>
+
+<!-- ========== COUNTDOWN ========== -->
+<section class="countdown-section" id="details">
+  <div class="reveal">
+    <p class="eyebrow light">BILANG NA LANG ANG MGA ARAW</p>
+    <h2>Hanggang sa aming <em>pag-iisang dibdib</em></h2>
+    <div class="countdown" aria-live="off">
+      <div><strong id="days">000</strong><span>Araw</span></div>
+      <div><strong id="hours">00</strong><span>Oras</span></div>
+      <div><strong id="minutes">00</strong><span>Minuto</span></div>
+      <div><strong id="seconds">00</strong><span>Segundo</span></div>
+    </div>
+    <p class="countdown-note">Sabik na sabik na kaming makasama kayo sa natatanging araw na ito.</p>
+  </div>
+  <svg class="ridges" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><use href="#ridges" width="1200" height="200"/></svg>
+</section>
+
+<!-- ========== INVITATION ========== -->
+<section class="invitation">
+  <div class="reveal">
+    <p class="eyebrow">SA BIYAYA NG MAYKAPAL</p>
+    <p class="script section-script">Kasama ang aming mga pamilya</p>
+    <h2>Inaanyayahan namin kayo na saksihan ang aming pag-iisang dibdib</h2>
+    <div class="ornament"><i></i><svg aria-hidden="true"><use href="#bloom"/></svg><i></i></div>
+    <blockquote class="verse">“Kaya't hindi na sila dalawa, kundi iisa. Ang pinagsama ng Diyos ay huwag paghiwalayin ng tao.”</blockquote>
+    <p class="verse-ref">MATEO 19:6</p>
+  </div>
+</section>
+
+<!-- ========== EVENT DETAILS ========== -->
+<section class="event-section">
+  <div class="event-photo reveal">
+    <!-- To use your own photo, replace the div below with: <img src="photos/couple.jpg" alt="Nico at Badette"> -->
+    <div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="520" y="246" width="66" height="110"/></svg></div>
+  </div>
+  <div class="event-info reveal">
+    <p class="eyebrow">ANG PAGDIRIWANG</p>
+    <h2>Isang araw,<br><em>isang pangako.</em></h2>
+    <div class="event-cards">
+      <div class="event-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <b>ANG PETSA</b><p>Sabado, Enero 23, 2027</p>
+      </div>
+      <div class="event-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <b>ANG ORAS</b><p>2:00 ng hapon</p>
+      </div>
+      <div class="event-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+        <b>ANG LUGAR</b><p>Kawayan Eco Park</p>
+      </div>
+    </div>
+    <div class="button-row">
+      <a class="btn btn-outline" href="#location">Tingnan ang lokasyon</a>
+      <a class="btn btn-solid" href="#rsvp">Mag-RSVP</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PROGRAM ========== -->
+<!-- EDIT: change the times, titles and descriptions below to match your actual program.
+     Copy a whole <li>...</li> to add a step, delete one to remove it.
+     Add class="tl-main" to an <li> to highlight it (like the ceremony). -->
+<section class="program-section" id="program">
+  <div class="reveal">
+    <p class="eyebrow">ANG DALOY NG PAGDIRIWANG</p>
+    <p class="script section-script">Ang programa</p>
+    <h2>Mga sandaling ating pagsasaluhan</h2>
+  </div>
+  <ol class="timeline">
+    <li class="reveal">
+      <time>2:30 <small>ng hapon</small></time>
+      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h4L19 9l-4-4L5 15z"/><path d="M13 7l4 4"/></svg></span>
+      <div class="tl-body"><h3>Pagdating ng mga Bisita</h3><p>Pumirma sa aming guestbook at humanap ng komportableng upuan.</p></div>
+    </li>
+    <li class="reveal tl-main">
+      <time>3:00 <small>ng hapon</small></time>
+      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M10.5 5.5l1.5-2 1.5 2-1.5 1.5z"/></svg></span>
+      <div class="tl-body"><h3>Seremonya ng Kasal</h3><p>Ang pag-iisang dibdib nina Nico at Badette sa harap ng Diyos at ng mga mahal sa buhay.</p></div>
+    </li>
+    <li class="reveal">
+      <time>4:00 <small>ng hapon</small></time>
+      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l-6 7z"/><path d="M12 11v8M8 20h8"/></svg></span>
+      <div class="tl-body"><h3>Cocktails at Larawan</h3><p>Kaunting salo-salo habang kumukuha ng larawan kasama ang bagong kasal.</p></div>
+    </li>
+    <li class="reveal">
+      <time>5:00 <small>ng hapon</small></time>
+      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3"/><path d="M17 21V3c-2.5 1.5-3 6-3 9h3"/></svg></span>
+      <div class="tl-body"><h3>Hapunan at Salu-salo</h3><p>Sabay-sabay tayong kumain, magkuwentuhan, at magdiwang.</p></div>
+    </li>
+    <!-- <li class="reveal">
+      <time>7:30 <small>ng gabi</small></time>
+      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg></span>
+      <div class="tl-body"><h3>Unang Sayaw at Pagbati</h3><p>Ang unang sayaw ng mag-asawa, kasunod ang mga mensahe at toast.</p></div>
+    </li>
+    <li class="reveal">
+      <time>8:30 <small>ng gabi</small></time>
+      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
+      <div class="tl-body"><h3>Kasiyahan at Sayawan</h3><p>Sayawan at kasiyahan hanggang sa huling kanta!</p></div>
+    </li> -->
+  </ol>
+</section>
+
+<!-- ========== ATTIRE ========== -->
+<!-- EDIT: change the outfit descriptions and colors below to your actual dress code.
+     Each color circle uses style="--c:#hexcode". -->
+<section class="attire-section" id="attire">
+  <svg class="corner corner-tl" aria-hidden="true"><use href="#sprig"/></svg>
+  <div class="reveal">
+    <p class="eyebrow">ANG KASUOTAN</p>
+    <p class="script section-script">Dress code</p>
+    <h2>Pormal na Kasuotan</h2>
+    <p class="body-copy">Narito po ang aming hiling na kasuotan para sa bawat isa. Maraming salamat sa inyong pakikiisa!</p>
+  </div>
+
+  <div class="attire-grid">
+    <article class="attire-card sponsor reveal">
+      <span class="attire-tag">Pangunahing Sponsor</span>
+      <h3>Ninong &amp; Ninang</h3>
+      <div class="attire-pair">
+        <div class="attire-look">
+          <svg class="attire-art" aria-hidden="true"><use href="#look-barong"/></svg>
+          <b>Ninong</b>
+          <p>Full-sleeve na Barong Tagalog at itim na pantalon</p>
+        </div>
+        <div class="attire-look">
+          <svg class="attire-art" aria-hidden="true"><use href="#look-filipiniana"/></svg>
+          <b>Ninang</b>
+          <p>Filipiniana</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="attire-card family reveal">
+      <span class="attire-tag">Pamilya</span>
+      <h3>Pamilya ng Ikakasal</h3>
+      <div class="attire-pair">
+        <div class="attire-look">
+          <svg class="attire-art" aria-hidden="true"><use href="#look-barong"/></svg>
+          <b>Kalalakihan</b>
+          <p>Full-sleeve na Barong Tagalog at itim na pantalon</p>
+        </div>
+        <div class="attire-look">
+          <svg class="attire-art" aria-hidden="true"><use href="#look-gown"/></svg>
+          <b>Kababaihan</b>
+          <p>Pormal na damit (formal dress)</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="attire-card reveal">
+      <span class="attire-tag">Mga Bisita</span>
+      <h3>Aming mga Panauhin</h3>
+      <div class="attire-pair">
+        <div class="attire-look">
+          <svg class="attire-art" aria-hidden="true"><use href="#look-polo"/></svg>
+          <b>Kalalakihan</b>
+          <p>Polo at itim na pantalon</p>
+        </div>
+        <div class="attire-look">
+          <svg class="attire-art" aria-hidden="true"><use href="#look-gown"/></svg>
+          <b>Kababaihan</b>
+          <p>Pormal na damit (formal dress)</p>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="palette reveal">
+    <p class="field-label">Mga kulay na aming hinihikayat</p>
+    <ul>
+      <li style="--c:#93a17c">Sage</li>
+      <li style="--c:#e4d3b4">Champagne</li>
+      <li style="--c:#9fb4bd">Dusty Blue</li>
+      <li style="--c:#f3ece0">Krema</li>
+      <li style="--c:#8a6f52">Mocha</li>
+    </ul>
+  </div>
+
+  <p class="attire-note reveal">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>
+    Magalang po naming hinihiling na iwasan ang pagsusuot ng puti — ito ay nakalaan para sa ikakasal.
+  </p>
+</section>
+
+<!-- ========== STORY ========== -->
+<section class="story-section" id="story">
+  <div class="reveal">
+    <p class="eyebrow">MULA NOON HANGGANG NGAYON</p>
+    <p class="script section-script">Ang aming kuwento</p>
+    <h2>Dalawang puso, isang magandang paglalakbay.</h2>
+    <p class="body-copy">Sa dami ng taong maaaring makilala, pinagtagpo ang aming mga landas. Sa bawat tawanan, pagsubok, at munting alaala, mas pinili naming sabay na mangarap at magmahal. Ngayon, handa na kaming simulan ang panibagong kabanata — magkasama, habang-buhay.</p>
+  </div>
+  <div class="story-photos">
+    <!-- Replace a placeholder with: <img src="photos/story-1.jpg" alt=""> -->
+    <figure class="arch reveal"><div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/></svg></div><figcaption>Noong una</figcaption></figure>
+    <figure class="arch arch-low reveal"><div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/></svg></div><figcaption>Ngayon at magpakailanman</figcaption></figure>
+  </div>
+</section>
+
+<!-- ========== GALLERY ========== -->
+<section class="gallery-section" id="gallery">
+  <div class="reveal">
+    <p class="eyebrow">MGA SANDALING AMING ININGATAN</p>
+    <p class="script section-script">Mga alaala</p>
+    <h2>Mga larawan at bidyo</h2>
+    <p class="body-copy">Ilang piling sandali mula sa aming kuwento. Dito rin namin ibabahagi ang mga alaala ng aming espesyal na araw.</p>
+  </div>
+  <div class="gallery-grid">
+    <!-- Replace each placeholder div with: <img src="photos/1.jpg" alt=""> -->
+    <div class="gallery-item reveal"><div class="photo-placeholder"><span>01</span></div></div>
+    <div class="gallery-item reveal"><div class="photo-placeholder alt"><span>02</span></div></div>
+    <div class="gallery-item reveal"><div class="photo-placeholder deep"><span>03</span></div></div>
+    <div class="gallery-item reveal"><div class="photo-placeholder blush"><span>04</span></div></div>
+  </div>
+  <!-- To add a video, replace this div with your YouTube/Vimeo <iframe> -->
+  <div class="video-placeholder reveal">
+    <div class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></div>
+    <p>PRENUP / WEDDING FILM</p>
+    <small>Malapit na</small>
+  </div>
+</section>
+
+<!-- ========== LOCATION ========== -->
+<section class="location-section" id="location">
+  <div class="reveal">
+    <p class="eyebrow">HANAPIN KAMI</p>
+    <p class="script section-script">Magkita-kita tayo roon</p>
+    <h2>Ang lokasyon</h2>
+    <p class="location-name">Kawayan Eco Park</p>
+    <p class="body-copy">Inaabangan namin ang araw na makasama kayo. Gamitin ang mapa upang makita ang lokasyon at makapaghanda sa inyong paglalakbay.</p>
+  </div>
+  <div class="map-frame reveal">
+    <iframe title="Mapa ng Kawayan Eco Park" src="https://www.google.com/maps?q=Kawayan%20Eco%20Park&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+  <a class="btn btn-outline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Kawayan+Eco+Park">Buksan sa Google Maps ↗</a>
+</section>
+
+<!-- ========== RSVP ========== -->
+<section class="rsvp-section" id="rsvp">
+  <svg class="ridges" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><use href="#ridges" width="1200" height="200"/></svg>
+
+  <div class="reveal">
+    <p class="eyebrow light">IPAGBIGAY-ALAM ANG INYONG PAGDALO</p>
+    <p class="script section-script light">Sana ay makasama namin kayo</p>
+    <h2>RSVP</h2>
+    <p class="rsvp-copy">Inilaan namin ang isang upuan para sa bawat bisita sa aming listahan. Hanapin ang inyong pangalan sa ibaba upang ipaalam kung kayo ay makadadalo.</p>
+  </div>
+
+  <div class="rsvp-card reveal">
+    <!-- Step 1: find name -->
+    <div class="rsvp-step" id="stepFind">
+      <label for="nameSearch" class="field-label">Ang inyong buong pangalan</label>
+      <div class="search-wrap">
+        <input id="nameSearch" type="text" autocomplete="off" placeholder="Hal. Juan Dela Cruz" role="combobox" aria-expanded="false" aria-controls="nameSuggestions" aria-autocomplete="list">
+        <ul class="suggestions" id="nameSuggestions" role="listbox" hidden></ul>
+      </div>
+      <button class="btn btn-light" id="findBtn" type="button">Hanapin ang Aking Paanyaya</button>
+      <p class="form-msg" id="findMsg" role="status"></p>
+    </div>
+
+    <!-- Step 2: respond -->
+    <form class="rsvp-step" id="stepRespond" hidden novalidate>
+      <div class="guest-hello">
+        <p class="script" id="helloName">Mahal naming bisita</p>
+        <p class="role-badge" id="roleBadge" hidden></p>
+        <p class="seat-note" id="seatNote"></p>
+        <button type="button" class="link-btn" id="notMeBtn">Hindi po ako ito</button>
+      </div>
+
+      <fieldset class="choice-group">
+        <legend class="field-label">Makadadalo po ba kayo?</legend>
+        <label class="choice">
+          <input type="radio" name="attending" value="yes" required>
+          <span class="choice-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><b>Opo, dadalo ako</b><small>Nais kong makisaya</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="attending" value="no">
+          <span class="choice-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4c3 2.8 3 13.2 0 16M12 4c-3 2.8-3 13.2 0 16"/><circle cx="12" cy="12" r="8"/></svg><b>Paumanhin, hindi makadadalo</b><small>Kasama ninyo ako sa dasal</small></span>
+        </label>
+      </fieldset>
+
+      <div class="count-box" id="countBox" hidden>
+        <label for="guestCount" class="field-label">Ilan sa inyo ang dadalo?</label>
+        <select id="guestCount"></select>
+      </div>
+
+      <div class="plusone" id="plusOneBox" hidden>
+        <p class="plusone-note">✦ Awtomatikong dalawa (2) ang bilang para sa inyo — kayo at ang inyong kasama.</p>
+        <label for="plusOneName" class="field-label">Pangalan ng inyong kasama <span class="opt">(opsyonal)</span></label>
+        <input id="plusOneName" type="text" maxlength="120" placeholder="Buong pangalan ng kasama">
+      </div>
+
+      <label for="message" class="field-label">Mensahe para sa ikakasal <span class="opt">(opsyonal)</span></label>
+      <textarea id="message" rows="3" maxlength="1000" placeholder="Mag-iwan ng inyong pagbati..."></textarea>
+
+      <button class="btn btn-light btn-submit" type="submit" id="submitBtn">Ipadala ang Tugon</button>
+      <p class="form-msg" id="respondMsg" role="status"></p>
+    </form>
+
+    <!-- Step 3: thank you -->
+    <div class="rsvp-step rsvp-thanks" id="stepThanks" hidden>
+      <svg class="thanks-bloom" aria-hidden="true"><use href="#bloom"/></svg>
+      <p class="script" id="thanksTitle">Maraming salamat!</p>
+      <p id="thanksText"></p>
+      <button type="button" class="link-btn" id="changeBtn">Baguhin ang aking tugon</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CLOSING ========== -->
+<section class="closing">
+  <div class="scene closing-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="520" y="246" width="66" height="110"/></svg></div>
+  <div class="reveal">
+    <svg class="wreath" viewBox="0 0 260 70" aria-hidden="true">
+      <use href="#sprig" x="0" y="8" width="120" height="60"/>
+      <use href="#sprig" x="0" y="8" width="120" height="60" transform="translate(260 0) scale(-1 1)"/>
+      <use href="#bloom" x="118" y="44" width="24" height="24" class="wreath-bloom"/>
+    </svg>
+    <p class="script closing-script">Maraming salamat</p>
+    <h2>Sa piling ninyo, mas magiging makabuluhan ang aming araw.</h2>
+    <p class="closing-names">Nico &amp; Badette</p>
+    <p class="closing-date">23 · 01 · 2027</p>
+  </div>
+</section>
+</main>
+
+<footer>GINAWA NANG MAY PAG-IBIG <span>♥</span> NICO &amp; BADETTE</footer>
+
+<script src="guest-list.js?v=3"></script>
+<script src="script.js?v=3"></script>
+</body>
+</html>
