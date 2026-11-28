@@ -13,9 +13,66 @@
   const envelope = $('envelope');
   let opened = false;
 
+  /* ---------- Our song: official YouTube video, controlled by the floating button ---------- */
+  const music = (function () {
+    const host = $('ytPlayer');
+    const wrap = $('music');
+    const btn = $('musicBtn');
+    if (!host || !wrap || !btn) return { start() {} };
+    const videoId = host.dataset.video;
+    const name = (host.dataset.title || 'ang awit') + (host.dataset.artist ? ' ni ' + host.dataset.artist : '');
+    let player = null;
+    let ready = false;
+    let wantPlay = false;
+
+    function setPlaying(on) {
+      wrap.classList.toggle('playing', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', (on ? 'I-pause ang ' : 'I-play ang ') + name);
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player(host, {
+        videoId: videoId,
+        width: '100%',
+        height: '100%',
+        playerVars: { rel: 0, playsinline: 1, loop: 1, playlist: videoId, modestbranding: 1 },
+        events: {
+          onReady: function () {
+            ready = true;
+            player.setVolume(70);
+            if (wantPlay) player.playVideo();
+          },
+          onStateChange: function (e) {
+            setPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+          },
+        },
+      });
+    };
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.async = true;
+    document.head.appendChild(api);
+
+    btn.addEventListener('click', function () {
+      if (!ready) { wantPlay = !wantPlay; setPlaying(wantPlay); return; }
+      const st = player.getPlayerState();
+      if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) player.pauseVideo();
+      else player.playVideo();
+    });
+
+    return {
+      start: function () {
+        wrap.hidden = false;
+        if (ready) player.playVideo(); else wantPlay = true;
+      },
+    };
+  })();
+
   function openInvitation() {
     if (opened) return;
     opened = true;
+    music.start(); // started inside the tap, so browsers allow sound
     envelope.classList.add('open');
     setTimeout(() => {
       opening.classList.add('hidden');
