@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Listahan ng mga Bisita — Nico &amp; Badette</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=29">
 <style>
   body{background:var(--cream)}
   .admin{max-width:1100px;margin:auto;padding:50px 5% 80px}
@@ -56,6 +58,7 @@
 <body>
 <div class="admin">
   <div class="admin-head">
+    <img class="admin-logo" src="logo-ink.png" alt="N&amp;B">
     <p class="script">Nico &amp; Badette</p>
     <h1>Listahan ng mga Bisita</h1>
     <a href="index.html">← Bumalik sa website</a>
@@ -63,7 +66,7 @@
 
   <div class="banner" id="localBanner" hidden>
     <b>Test mode:</b> walang nakakabit na Google Sheet (<code>RSVP_ENDPOINT</code> sa guest-list.js ay blangko).
-    Ang mga tugon na makikita rito ay galing lamang sa browser na ito. Sundin ang mga hakbang sa <code>google-sheet-script.js</code> bago ibahagi ang website.
+    Ang mga tugon na makikita rito ay galing lamang sa browser na ito. Sundin ang mga hakbang sa <code>_DO-NOT-UPLOAD/google-sheet-script.js</code> bago ibahagi ang website.
   </div>
 
   <form class="login" id="login" hidden>
@@ -76,10 +79,10 @@
   <div id="dashboard" hidden>
     <div class="stats">
       <div class="stat"><strong id="sInvited">0</strong><span>Inimbitahang tao</span><em id="sInvitedSub"></em></div>
-      <div class="stat yes"><strong id="sYes">0</strong><span>Tao na dadalo</span><em id="sYesSub"></em></div>
+      <div class="stat yes"><strong id="sYes">0</strong><span>Dadalo</span><em id="sYesSub"></em></div>
       <div class="stat no"><strong id="sNo">0</strong><span>Hindi dadalo</span><em id="sNoSub"></em></div>
       <div class="stat wait"><strong id="sWait">0</strong><span>Wala pang tugon</span><em id="sWaitSub"></em></div>
-      <div class="stat"><strong id="sSeats">0</strong><span>Kasama ng sponsor (+1)</span></div>
+      <div class="stat"><strong id="sGroups">0</strong><span>Grupong sumagot</span><em id="sGroupsSub"></em></div>
     </div>
 
     <div class="toolbar">
@@ -88,10 +91,9 @@
         <button data-f="yes">Dadalo</button>
         <button data-f="no">Hindi dadalo</button>
         <button data-f="wait">Wala pang tugon</button>
-        <button data-f="sponsor">Ninong &amp; Ninang</button>
       </div>
       <div class="tools">
-        <input type="search" id="filterText" placeholder="Hanapin ang pangalan...">
+        <input type="search" id="filterText" placeholder="Hanapin ang pangalan o grupo...">
         <button class="btn btn-outline" id="refreshBtn" type="button">I-refresh</button>
         <button class="btn btn-solid" id="csvBtn" type="button">I-download (CSV)</button>
       </div>
@@ -99,7 +101,7 @@
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Pangalan</th><th>Tungkulin</th><th>Tugon</th><th>Bilang</th><th>Kasama (+1)</th><th>Mensahe</th><th>Petsa ng tugon</th></tr></thead>
+        <thead><tr><th>Pangalan</th><th>Tugon</th><th>Petsa ng tugon</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -107,90 +109,87 @@
   </div>
 </div>
 
-<script src="guest-list.js?v=3"></script>
+<style>
+  tr.group-row td{background:#f6f1e6;border-top:2px solid #e6dcc8;padding:12px 16px}
+  tr.group-row b{font:600 17px var(--serif);color:var(--forest)}
+  tr.group-row small{display:block;margin-top:3px;font:italic 14px var(--serif);color:var(--muted)}
+  tr.group-row .gcount{float:right;font:600 10px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--gold)}
+  td.member-cell{padding-left:30px}
+  td.member-cell i{color:var(--muted)}
+  td.member-cell .slot{display:block;font:italic 12px var(--sans);color:var(--muted)}
+</style>
+<script src="guest-list.js?v=6"></script>
 <script>
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const endpoint = typeof RSVP_ENDPOINT !== 'undefined' ? String(RSVP_ENDPOINT).trim() : '';
+  const LOCAL_KEY = 'nb_rsvp_local_v2';
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-  const roleOf = (r) => (['ninong', 'ninang'].includes(String(r).toLowerCase()) ? String(r).toLowerCase() : 'guest');
-  const guests = (typeof GUEST_LIST !== 'undefined' ? GUEST_LIST : []).map((g) => {
-    const role = roleOf(g.role);
-    const listed = Math.max(1, Math.min(20, parseInt(g.seats, 10) || 1));
-    return {
-      name: String(g.name).trim(),
-      role,
-      seats: role === 'guest' ? listed : 2,          // ninong/ninang always count as 2
-      couple: role !== 'guest' && listed > 1,        // "Mr. & Mrs." sponsor = the 2 already
-      title: g.title ? String(g.title).trim() : '',
-    };
+  const groups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
+    const members = list.map((m, mi) => (typeof m === 'string'
+      ? { name: m.trim(), slot: '', key: norm(m) }
+      : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi }));
+    const title = members[0].name || 'Grupo ' + (gi + 1);
+    return { id: norm(title), title, members };
   });
-  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-
-  let people = [];
+  const LABEL = { yes: 'Dadalo', no: 'Hindi dadalo', wait: 'Wala pang tugon' };
+  let view = [];
   let filter = 'all';
 
   async function load(key) {
-    let responses;
-    if (!endpoint) {
-      responses = JSON.parse(localStorage.getItem('nb_rsvp_local') || '[]');
-    } else {
+    let rows;
+    if (!endpoint) rows = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+    else {
       const res = await fetch(endpoint + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'error');
-      responses = data.rows;
+      rows = data.rows;
     }
-    build(responses);
+    build(rows);
   }
 
-  function build(responses) {
-    const byName = new Map();
-    responses.forEach((r) => byName.set(norm(r.name), r));
-
-    people = guests.map((g) => {
-      const r = byName.get(norm(g.name));
-      byName.delete(norm(g.name));
-      const sponsor = g.role !== 'guest';
-      const yes = r && r.attending === 'yes';
-      return {
-        name: g.name, role: g.role, title: g.title, seats: g.seats, couple: g.couple, onList: true,
-        status: r ? (yes ? 'yes' : 'no') : 'wait',
-        // never count more people than the invitation allows
-        count: !yes ? 0 : sponsor ? 2 : Math.min(g.seats, Math.max(1, parseInt(r.count, 10) || 1)),
-        plusOne: yes && sponsor ? (r.plusOne || '') : '',
-        message: r ? r.message || '' : '',
-        time: r ? r.time : '',
-      };
+  function build(rows) {
+    const byKey = new Map();
+    rows.forEach((r) => byKey.set(norm(r.group) + '|' + r.key, r));
+    const used = new Set();
+    view = groups.map((g) => {
+      let info = null;
+      const people = g.members.map((m) => {
+        const k = g.id + '|' + m.key;
+        const r = byKey.get(k);
+        if (r) { used.add(k); info = info || r; }
+        return { name: m.name || (r && r.name) || '', slot: m.slot, status: r ? (r.attending === 'yes' ? 'yes' : 'no') : 'wait', time: r ? r.time : '' };
+      });
+      return { group: g.title, info, people, onList: true };
     });
-    // Answers from names that are not on the guest list (typo or uninvited)
-    byName.forEach((r) => people.push({
-      name: r.name, role: 'guest', title: '', seats: 1, onList: false, count: 0,
-      status: r.attending === 'yes' ? 'yes' : 'no', plusOne: '', message: r.message || '', time: r.time,
-    }));
+    const extra = new Map();
+    rows.forEach((r) => {
+      const k = norm(r.group) + '|' + r.key;
+      if (used.has(k)) return;
+      if (!extra.has(r.group)) extra.set(r.group, { group: r.group, info: r, people: [], onList: false });
+      extra.get(r.group).people.push({ name: r.name, slot: '', status: r.attending === 'yes' ? 'yes' : 'no', time: r.time });
+    });
+    view = view.concat([...extra.values()]);
 
-    const listed = people.filter((p) => p.onList);
-    const sum = (arr, f) => arr.reduce((t, p) => t + f(p), 0);
-    const yes = listed.filter((p) => p.status === 'yes');
-    const no = listed.filter((p) => p.status === 'no');
-    const wait = listed.filter((p) => p.status === 'wait');
-    // every single ninong/ninang who is coming brings 1 companion (named or not)
-    const plusOnes = yes.filter((p) => p.role !== 'guest' && !p.couple).length;
-    $('sInvited').textContent = sum(listed, (p) => p.seats);
-    $('sInvitedSub').textContent = plural(listed.length, 'imbitasyon', 'imbitasyon');
-    $('sYes').textContent = sum(yes, (p) => p.count);
-    $('sYesSub').textContent = 'mula sa ' + plural(yes.length, 'imbitasyon', 'imbitasyon');
-    $('sNo').textContent = sum(no, (p) => p.seats);
-    $('sNoSub').textContent = plural(no.length, 'imbitasyon', 'imbitasyon');
-    $('sWait').textContent = sum(wait, (p) => p.seats);
-    $('sWaitSub').textContent = plural(wait.length, 'imbitasyon', 'imbitasyon');
-    $('sSeats').textContent = plusOnes;
-
-    const off = people.length - listed.length;
+    const listed = view.filter((v) => v.onList);
+    const all = listed.flatMap((v) => v.people);
+    const count = (st) => all.filter((p) => p.status === st).length;
+    const answered = listed.filter((v) => v.info).length;
+    $('sInvited').textContent = all.length;
+    $('sInvitedSub').textContent = listed.length + ' grupo';
+    $('sYes').textContent = count('yes');
+    $('sYesSub').textContent = 'tao';
+    $('sNo').textContent = count('no');
+    $('sNoSub').textContent = 'tao';
+    $('sWait').textContent = count('wait');
+    $('sWaitSub').textContent = (listed.length - answered) + ' grupo ang hindi pa sumasagot';
+    $('sGroups').textContent = answered;
+    $('sGroupsSub').textContent = 'sa ' + listed.length + ' grupo';
+    const off = view.length - listed.length;
     $('offListNote').hidden = !off;
-    $('offListNote').textContent = off ? off + ' tugon ang galing sa pangalang wala sa guest-list.js (minarkahang "Wala sa listahan"). Hindi sila kasama sa bilang sa itaas.' : '';
-
+    $('offListNote').textContent = off ? off + ' grupo ang sumagot pero wala na sa guest-list.js (minarkahang "Wala sa listahan").' : '';
     $('login').hidden = true;
     $('dashboard').hidden = false;
     render();
@@ -198,50 +197,62 @@
 
   function render() {
     const q = norm($('filterText').value);
-    const order = { yes: 0, wait: 1, no: 2 };
-    const list = people.filter((p) => {
-      if (filter === 'sponsor' && p.role === 'guest') return false;
-      if (['yes', 'no', 'wait'].includes(filter) && p.status !== filter) return false;
-      return !q || norm(p.name + ' ' + p.plusOne).includes(q);
-    }).sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name));
-
     const tbody = $('rows');
     tbody.innerHTML = '';
-    if (!list.length) {
-      const tr = document.createElement('tr');
-      const td = cell(tr, 'Walang tugmang bisita.', 'empty'); td.colSpan = 7;
-      tbody.appendChild(tr); return;
-    }
-    list.forEach((p) => {
-      const tr = document.createElement('tr');
-      cell(tr, p.name, 'name');
-      const roleTd = cell(tr, '');
-      if (!p.onList) roleTd.appendChild(pill('Wala sa listahan', 'off'));
-      else if (p.role !== 'guest') roleTd.appendChild(pill(p.title || (p.role === 'ninong' ? 'Ninong' : 'Ninang'), 'role'));
-      else if (p.title) roleTd.appendChild(pill(p.title, 'title'));
-      else roleTd.textContent = 'Bisita';
-      cell(tr, '').appendChild(pill({ yes: 'Dadalo', no: 'Hindi dadalo', wait: 'Wala pang tugon' }[p.status], p.status));
-      const sponsor = p.role !== 'guest';
-      cell(tr, p.status === 'yes' ? p.count + (p.seats > 1 && !sponsor ? ' / ' + p.seats : '') : (p.status === 'wait' && p.seats > 1 ? '— / ' + p.seats : '—'), 'num');
-      cell(tr, p.plusOne || (p.status === 'yes' && sponsor && !p.couple ? '(hindi pa nakasaad)' : '—'));
-      cell(tr, p.message, 'msg');
-      cell(tr, p.time ? new Date(p.time).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '—', 'when');
-      tbody.appendChild(tr);
+    let shown = 0;
+    view.forEach((v) => {
+      const groupHit = q && norm(v.group).includes(q);
+      const people = v.people.filter((p) => (filter === 'all' || p.status === filter) && (!q || groupHit || norm(p.name + ' ' + p.slot).includes(q)));
+      if (!people.length) return;
+      shown++;
+      const gr = document.createElement('tr');
+      gr.className = 'group-row';
+      const gtd = document.createElement('td');
+      gtd.colSpan = 3;
+      const cnt = document.createElement('span');
+      cnt.className = 'gcount';
+      const yes = v.people.filter((p) => p.status === 'yes').length;
+      cnt.textContent = v.info ? yes + ' / ' + v.people.length + ' dadalo' : 'wala pang tugon';
+      const b = document.createElement('b');
+      b.textContent = 'Grupo ni ' + v.group + (v.onList ? '' : ' — Wala sa listahan');
+      gtd.appendChild(cnt); gtd.appendChild(b);
+      if (v.info) {
+        const sm = document.createElement('small');
+        sm.textContent = 'Sumagot si ' + (v.info.by || '—') + (v.info.message ? ' · “' + v.info.message + '”' : '');
+        gtd.appendChild(sm);
+      }
+      gr.appendChild(gtd);
+      tbody.appendChild(gr);
+      people.forEach((p) => {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.className = 'member-cell';
+        if (p.name) {
+          td.textContent = p.name;
+          if (p.slot) { const s = document.createElement('span'); s.className = 'slot'; s.textContent = p.slot; td.appendChild(s); }
+        } else {
+          const i = document.createElement('i'); i.textContent = p.slot + ' (walang pangalan)'; td.appendChild(i);
+        }
+        tr.appendChild(td);
+        const st = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = 'pill ' + p.status;
+        pill.textContent = LABEL[p.status];
+        st.appendChild(pill);
+        tr.appendChild(st);
+        const when = document.createElement('td');
+        when.className = 'when';
+        when.textContent = p.time ? new Date(p.time).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+        tr.appendChild(when);
+        tbody.appendChild(tr);
+      });
     });
-  }
-
-  function cell(tr, text, cls) {
-    const td = document.createElement('td');
-    td.textContent = text;
-    if (cls) td.className = cls;
-    tr.appendChild(td);
-    return td;
-  }
-  function pill(text, cls) {
-    const s = document.createElement('span');
-    s.className = 'pill ' + cls;
-    s.textContent = text;
-    return s;
+    if (!shown) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 3; td.className = 'empty'; td.textContent = 'Walang tugmang bisita.';
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
   }
 
   $('tabs').addEventListener('click', (e) => {
@@ -254,9 +265,8 @@
 
   $('csvBtn').addEventListener('click', () => {
     const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const label = { yes: 'Dadalo', no: 'Hindi dadalo', wait: 'Wala pang tugon' };
-    const lines = [['Pangalan', 'Tungkulin', 'Papel', 'Tugon', 'Bilang na dadalo', 'Upuang nakalaan', 'Kasama (+1)', 'Mensahe', 'Petsa', 'Nasa listahan'].map(esc).join(',')];
-    people.forEach((p) => lines.push([p.name, p.role, p.title, label[p.status], p.count, p.seats, p.plusOne, p.message, p.time, p.onList ? 'oo' : 'hindi'].map(esc).join(',')));
+    const lines = [['Grupo', 'Pangalan', 'Tugon', 'Sumagot si', 'Mensahe', 'Petsa', 'Nasa listahan'].map(esc).join(',')];
+    view.forEach((v) => v.people.forEach((p) => lines.push([v.group, p.name || p.slot, LABEL[p.status], v.info ? v.info.by : '', v.info ? v.info.message : '', p.time, v.onList ? 'oo' : 'hindi'].map(esc).join(','))));
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -265,37 +275,24 @@
     URL.revokeObjectURL(a.href);
   });
 
-  $('refreshBtn').addEventListener('click', () => {
-    load(sessionStorage.getItem('nb_admin_key') || '').catch(showLogin);
-  });
+  $('refreshBtn').addEventListener('click', () => { load(sessionStorage.getItem('nb_admin_key') || '').catch(showLogin); });
 
   function showLogin(err) {
     $('dashboard').hidden = true;
     $('login').hidden = false;
-    if (err) {
-      $('loginErr').textContent = String(err.message) === 'unauthorized'
-        ? 'Mali ang admin key.' : 'Hindi makakonekta sa Google Sheet. Pakisuri ang RSVP_ENDPOINT.';
-    }
+    if (err) $('loginErr').textContent = String(err.message) === 'unauthorized' ? 'Mali ang admin key.' : 'Hindi makakonekta sa Google Sheet. Pakisuri ang RSVP_ENDPOINT at ang bagong Apps Script.';
   }
 
   $('login').addEventListener('submit', (e) => {
     e.preventDefault();
     const key = $('keyInput').value;
     $('loginErr').textContent = 'Kinukuha ang mga tugon...';
-    load(key).then(() => {
-      sessionStorage.setItem('nb_admin_key', key);
-      $('loginErr').textContent = '';
-    }).catch(showLogin);
+    load(key).then(() => { sessionStorage.setItem('nb_admin_key', key); $('loginErr').textContent = ''; }).catch(showLogin);
   });
 
-  if (!endpoint) {
-    $('localBanner').hidden = false;
-    load('');
-  } else if (sessionStorage.getItem('nb_admin_key')) {
-    load(sessionStorage.getItem('nb_admin_key')).catch(showLogin);
-  } else {
-    showLogin();
-  }
+  if (!endpoint) { $('localBanner').hidden = false; load(''); }
+  else if (sessionStorage.getItem('nb_admin_key')) load(sessionStorage.getItem('nb_admin_key')).catch(showLogin);
+  else showLogin();
 })();
 </script>
 </body>

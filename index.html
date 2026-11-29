@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#4e6863">
 <meta name="description" content="Nico & Badette — Sabado, Enero 23, 2027 · Kawayan Eco Park">
 <title>Nico &amp; Badette — Araw ng Pag-iisang Dibdib</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body class="locked">
 
@@ -175,8 +177,11 @@
 <div class="petals" id="petals" aria-hidden="true"></div>
 
 <!-- ========== OPENING ENVELOPE ========== -->
-<div class="opening" id="opening">
-  <div class="scene opening-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="745" y="252" width="66" height="110"/></svg></div>
+<!-- Opening photo: your original bg.jpg, filling the whole screen.
+     (bg-light.jpg is a softer copy you can switch to by changing bg.jpg below.) -->
+<div class="opening" id="opening" style="background-image: url(bg.jpg); background-repeat: no-repeat; background-size: cover; background-position: 66% center;">
+  <div class="opening-photo" aria-hidden="true"></div>
+  <!-- <div class="scene opening-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="745" y="252" width="66" height="110"/></svg></div> -->
   <div class="opening-inner">
     <p class="eyebrow light">ISANG PAGDIRIWANG NG PAG-IBIG</p>
     <p class="script opening-names">Nico &amp; Badette</p>
@@ -190,7 +195,7 @@
       </span>
       <span class="env-front"></span>
       <span class="env-flap"></span>
-      <span class="seal"><span>N<i>&amp;</i>B</span></span>
+      <span class="seal"><img src="logo-cream.png" alt=""></span>
     </button>
 
     <button class="open-button" id="openInvitation">Buksan ang Paanyaya</button>
@@ -200,7 +205,7 @@
 
 <!-- ========== HEADER ========== -->
 <header class="site-header" id="siteHeader">
-  <a class="brand" href="#home">N<span>&amp;</span>B</a>
+  <a class="brand" href="#home" aria-label="Nico at Badette — bumalik sa itaas"><img src="logo-ink.png" alt="N&amp;B"></a>
   <button class="menu-toggle" id="menuToggle" aria-label="Buksan ang menu" aria-expanded="false"><i></i><i></i><i></i></button>
   <nav id="mainNav">
     <a href="#details">Ang Araw</a>
@@ -220,11 +225,7 @@
 
   <div class="hero-inner reveal">
     <p class="eyebrow">SA PAG-IBIG NA WALANG HANGGAN</p>
-    <svg class="wreath" viewBox="0 0 260 70" aria-hidden="true">
-      <use href="#sprig" x="0" y="8" width="120" height="60"/>
-      <use href="#sprig" x="0" y="8" width="120" height="60" transform="translate(260 0) scale(-1 1)"/>
-      <use href="#bloom" x="118" y="44" width="24" height="24" class="wreath-bloom"/>
-    </svg>
+    <img class="hero-logo" src="logo-ink.png" alt="Logo nina Nico at Badette">
     <p class="script hero-script">Malugod namin kayong inaanyayahan</p>
     <h1>Nico <span class="amp">&amp;</span> Badette</h1>
     <div class="ornament"><i></i><svg aria-hidden="true"><use href="#bloom"/></svg><i></i></div>
@@ -266,7 +267,7 @@
 <section class="event-section">
   <div class="event-photo reveal">
     <!-- <div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="520" y="246" width="66" height="110"/></svg></div> -->
-    <div class="scene arch-scene"><img src="couch.jpg" alt=""></div>
+    <div class="scene arch-scene"><img src="22.jpg" alt=""></div>
   </div>
   <div class="event-info reveal">
     <p class="eyebrow">ANG PAGDIRIWANG</p>
@@ -282,7 +283,7 @@
       </div>
       <div class="event-card">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
-        <b>ANG LUGAR</b><p>Kawayan Eco Park</p>
+        <b>ANG LUGAR</b><p>Kawa'yan Eco Park General Trias Cavite</p>
       </div>
     </div>
     <div class="button-row">
@@ -329,16 +330,20 @@
     <article class="attire-card sponsor reveal">
       <span class="attire-tag">Pangunahing Sponsor</span>
       <h3>Ninong &amp; Ninang</h3>
+      <!-- sponsors-attire.png = your illustration with the white background removed (original: sponsors-attire-original.png) -->
+      <img class="attire-photo" src="sponsors-attire.png" alt="Halimbawa: ninong na naka-long sleeve na Barong Tagalog at itim na pantalon, ninang na naka-gold na Filipiniana">
       <div class="attire-pair">
         <div class="attire-look">
-          <svg class="attire-art" aria-hidden="true"><use href="#look-barong"/></svg>
           <b>Ninong</b>
-          <p>Full-sleeve na Barong Tagalog at itim na pantalon</p>
+          <p>Long-sleeve na Barong Tagalog at itim na pantalon</p>
+          <span class="attire-dots" aria-hidden="true"><i style="--c:#2c2d31"></i></span>
+          <small>Itim na pantalon</small>
         </div>
         <div class="attire-look">
-          <svg class="attire-art" aria-hidden="true"><use href="#look-filipiniana"/></svg>
           <b>Ninang</b>
-          <p>Filipiniana</p>
+          <p>Filipiniana sa mga kulay na ito:</p>
+          <span class="attire-dots" aria-hidden="true"><i style="--c:#b08d57"></i><i style="--c:#d4b26a"></i></span>
+          <small>Soft Bronze · Soft Gold</small>
         </div>
       </div>
     </article>
@@ -346,16 +351,20 @@
     <article class="attire-card family reveal">
       <span class="attire-tag">Pamilya</span>
       <h3>Pamilya ng Ikakasal</h3>
+      <!-- family-attire.png = your illustration with the pants changed to chocolate brown (original: family-attire-original.png) -->
+      <img class="attire-photo" src="family-attire.png" alt="Halimbawa: lalaki na naka-Barong Tagalog at chocolate brown na pantalon, babae na naka-sage green na pormal na damit">
       <div class="attire-pair">
         <div class="attire-look">
-          <svg class="attire-art" aria-hidden="true"><use href="#look-barong"/></svg>
           <b>Kalalakihan</b>
-          <p>Full-sleeve na Barong Tagalog at itim na pantalon</p>
+          <p>Barong Tagalog (short o long sleeves) at chocolate brown na pantalon</p>
+          <span class="attire-dots" aria-hidden="true"><i style="--c:#5c3e2b"></i></span>
+          <small>Chocolate brown</small>
         </div>
         <div class="attire-look">
-          <svg class="attire-art" aria-hidden="true"><use href="#look-gown"/></svg>
           <b>Kababaihan</b>
-          <p>Pormal na damit (formal dress)</p>
+          <p>Pormal na damit (formal dress) sa mga kulay na ito:</p>
+          <span class="attire-dots" aria-hidden="true"><i style="--c:#8a6f52"></i><i style="--c:#c2714f"></i><i style="--c:#93a17c"></i></span>
+          <small>Mocha · Terracotta · Sage green</small>
         </div>
       </div>
     </article>
@@ -363,30 +372,22 @@
     <article class="attire-card reveal">
       <span class="attire-tag">Mga Bisita</span>
       <h3>Aming mga Panauhin</h3>
+      <img class="attire-photo" src="guests-attire.png" alt="Halimbawa: lalaki na naka-button-down na polo, babae na naka-terracotta na pormal na damit">
       <div class="attire-pair">
         <div class="attire-look">
-          <svg class="attire-art" aria-hidden="true"><use href="#look-polo"/></svg>
           <b>Kalalakihan</b>
-          <p>Polo at itim na pantalon</p>
+          <p>Button-down na polo (long o short sleeves) at itim na pantalon</p>
+          <span class="attire-dots" aria-hidden="true"><i style="--c:#8a6f52"></i><i style="--c:#c2714f"></i><i style="--c:#93a17c"></i></span>
+          <small>Mocha · Terracotta · Sage green</small>
         </div>
         <div class="attire-look">
-          <svg class="attire-art" aria-hidden="true"><use href="#look-gown"/></svg>
           <b>Kababaihan</b>
           <p>Pormal na damit (formal dress)</p>
+          <span class="attire-dots" aria-hidden="true"><i style="--c:#8a6f52"></i><i style="--c:#c2714f"></i><i style="--c:#93a17c"></i></span>
+          <small>Mocha · Terracotta · Sage green</small>
         </div>
       </div>
     </article>
-  </div>
-
-  <div class="palette reveal">
-    <p class="field-label">Mga kulay na aming hinihikayat</p>
-    <ul>
-      <li style="--c:#93a17c">Sage</li>
-      <li style="--c:#e4d3b4">Champagne</li>
-      <li style="--c:#9fb4bd">Dusty Blue</li>
-      <li style="--c:#f3ece0">Krema</li>
-      <li style="--c:#8a6f52">Mocha</li>
-    </ul>
   </div>
 
   <p class="attire-note reveal">
@@ -404,7 +405,7 @@
     <p class="body-copy">Sa dami ng taong maaaring makilala, pinagtagpo ang aming mga landas. Sa bawat tawanan, pagsubok, at munting alaala, mas pinili naming sabay na mangarap at magmahal. Ngayon, handa na kaming simulan ang panibagong kabanata — magkasama, habang-buhay.</p>
   </div>
   <div class="story-photos">
-    <figure class="arch reveal"><div class="scene arch-scene"><img src="garden.jpg" alt=""></div><figcaption>Noong una</figcaption></figure>
+    <figure class="arch reveal"><div class="scene arch-scene"><img src="2.jpg" alt=""></div><figcaption>Noong una</figcaption></figure>
     <figure class="arch arch-low reveal"><div class="scene arch-scene"><img src="bike.jpg" alt=""></div><figcaption>Ngayon at magpakailanman</figcaption></figure>
   </div>
 </section>
@@ -414,13 +415,14 @@
   <div class="reveal">
     <p class="eyebrow">ANG AMING AWIT</p>
     <p class="script section-script">Palagi</p>
-    <p class="song-artist">TJ Monterde</p>
+    <p class="song-artist">TJ Monterde &amp; KZ Tandingan · Live Sessions</p>
   </div>
   <div class="song-frame reveal">
-    <!-- Official lyric video (TJ Monterde's channel). Plays only data-start to data-end (seconds):
-         0 → 70 = first verse + chorus, then fades out and starts again.
-         Full official music video instead: data-video="v82VtUUGFqk" (its timings are different). -->
-    <div id="ytPlayer" data-video="-pz8RfOWS18" data-start="0" data-end="70" data-title="Palagi" data-artist="TJ Monterde"></div>
+    <!-- "PALAGI - TJxKZ | LIVE SESSIONS" (TJ Monterde's official channel). Plays only data-start to data-end (seconds):
+         236 → 280 = the final chorus TJ and KZ sing together (3:56 → 4:40), then fades out and starts again.
+         (Whole duet part: 169 → 280. First verse + chorus: 52 → 140.)
+         Other official versions: lyric video "-pz8RfOWS18" (use 0 → 70), music video "v82VtUUGFqk". -->
+    <div id="ytPlayer" data-video="fu9yk7gCTbc" data-start="236" data-end="280" data-title="Palagi" data-artist="TJ Monterde &amp; KZ Tandingan"></div>
   </div>
   <p class="song-note reveal">Ang awit na sasabay sa aming paglalakad patungo sa habang-buhay.</p>
 </section>
@@ -434,10 +436,14 @@
     <p class="body-copy">Ilang piling sandali mula sa aming kuwento. Dito rin namin ibabahagi ang mga alaala ng aming espesyal na araw.</p>
   </div>
   <div class="gallery-grid">
-    <div class="gallery-item reveal"><div class="photo-placeholder"><span>01</span></div></div>
-    <div class="gallery-item reveal"><div class="photo-placeholder alt"><span>02</span></div></div>
-    <div class="gallery-item reveal"><div class="photo-placeholder deep"><span>03</span></div></div>
-    <div class="gallery-item reveal"><div class="photo-placeholder blush"><span>04</span></div></div>
+    <div class="gallery-item reveal"><img src="IMG_5625.JPG" alt=""></div>
+    <div class="gallery-item reveal"><img src="IMG_5054.JPG" alt=""></div>
+    <div class="gallery-item reveal"><img src="ring.jpg" alt=""></div>
+    <div class="gallery-item reveal"><img src="15.jpg" alt=""></div>
+    <div class="gallery-item reveal"><img src="IMG_5004.JPG" alt=""></div>
+    <div class="gallery-item reveal"><img src="IMG_5206.JPG" alt=""></div>
+    <div class="gallery-item reveal"><img src="11.jpg" alt=""></div>
+    <div class="gallery-item reveal"><img src="7.jpg" alt=""></div>
   </div>
   <div class="video-placeholder reveal">
     <div class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></div>
@@ -469,13 +475,13 @@
     <p class="eyebrow light">IPAGBIGAY-ALAM ANG INYONG PAGDALO</p>
     <p class="script section-script light">Sana ay makasama namin kayo</p>
     <h2>RSVP</h2>
-    <p class="rsvp-copy">Inilaan namin ang isang upuan para sa bawat bisita sa aming listahan. Hanapin ang inyong pangalan sa ibaba upang ipaalam kung kayo ay makadadalo.</p>
+    <p class="rsvp-copy">Hanapin ang inyong pangalan — o ang pangalan ng sinuman sa inyong grupo — upang makita ang inyong paanyaya at ipaalam kung sino-sino ang makadadalo.</p>
   </div>
 
   <div class="rsvp-card reveal">
     <!-- SEARCH NAMES -->
     <div class="rsvp-step" id="stepFind">
-      <label for="nameSearch" class="field-label">Ang inyong buong pangalan</label>
+      <label for="nameSearch" class="field-label">Hanapin ang inyong pangalan</label>
       <div class="search-wrap">
         <input id="nameSearch" type="text" autocomplete="off" placeholder="Hal. Juan Dela Cruz" role="combobox" aria-expanded="false" aria-controls="nameSuggestions" aria-autocomplete="list">
         <ul class="suggestions" id="nameSuggestions" role="listbox" hidden></ul>
@@ -488,33 +494,18 @@
     <form class="rsvp-step" id="stepRespond" hidden novalidate>
       <div class="guest-hello">
         <p class="script" id="helloName">Mahal naming bisita</p>
-        <p class="role-badge" id="roleBadge" hidden></p>
         <p class="seat-note" id="seatNote"></p>
-        <button type="button" class="link-btn" id="notMeBtn">Hindi po ako ito</button>
+        <button type="button" class="link-btn" id="notMeBtn">Hindi po ito ang aming grupo</button>
       </div>
 
-      <fieldset class="choice-group">
-        <legend class="field-label">Makadadalo po ba kayo?</legend>
-        <label class="choice">
-          <input type="radio" name="attending" value="yes" required>
-          <span class="choice-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><b>Opo, dadalo ako</b><small>Nais kong makisaya</small></span>
-        </label>
-        <label class="choice">
-          <input type="radio" name="attending" value="no">
-          <span class="choice-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4c3 2.8 3 13.2 0 16M12 4c-3 2.8-3 13.2 0 16"/><circle cx="12" cy="12" r="8"/></svg><b>Paumanhin, hindi makadadalo</b><small>Kasama ninyo ako sa dasal</small></span>
-        </label>
-      </fieldset>
-
-      <div class="count-box" id="countBox" hidden>
-        <label for="guestCount" class="field-label">Ilan sa inyo ang dadalo?</label>
-        <select id="guestCount"></select>
+      <div class="member-tools">
+        <span class="field-label">Sino-sino ang makadadalo?</span>
+        <span class="member-quick">
+          <button type="button" class="chip-btn" id="allYes">Lahat ay dadalo</button>
+          <button type="button" class="chip-btn" id="allNo">Lahat ay hindi</button>
+        </span>
       </div>
-
-      <div class="plusone" id="plusOneBox" hidden>
-        <p class="plusone-note">✦ Awtomatikong dalawa (2) ang bilang para sa inyo — kayo at ang inyong kasama.</p>
-        <label for="plusOneName" class="field-label">Pangalan ng inyong kasama <span class="opt">(opsyonal)</span></label>
-        <input id="plusOneName" type="text" maxlength="120" placeholder="Buong pangalan ng kasama">
-      </div>
+      <div class="member-list" id="memberList"></div>
 
       <label for="message" class="field-label">Mensahe para sa ikakasal <span class="opt">(opsyonal)</span></label>
       <textarea id="message" rows="3" maxlength="1000" placeholder="Mag-iwan ng inyong pagbati..."></textarea>
@@ -552,14 +543,14 @@
 <footer>GINAWA NANG MAY PAG-IBIG <span>♥</span> NICO &amp; BADETTE</footer>
 
 <div class="music" id="music" hidden>
-  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="I-play ang Palagi ni TJ Monterde">
+  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="I-play ang Palagi ni TJ Monterde at KZ Tandingan">
     <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </button>
-  <a class="music-label" href="#song"><b>Palagi</b><span>TJ Monterde</span></a>
+  <a class="music-label" href="#song"><b>Palagi</b><span>TJ Monterde &amp; KZ Tandingan</span></a>
 </div>
 
-<script src="guest-list.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="guest-list.js?v=6"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>

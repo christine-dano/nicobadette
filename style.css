@@ -561,3 +561,134 @@ footer span{color:var(--gold-soft)}
 
 /* your own photos inside the arch frames: fill the frame, crop the edges, never stretch */
 .arch-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+
+/* =================== N&B MONOGRAM LOGO =================== */
+.brand{display:flex;align-items:center}
+.brand img{height:54px;width:auto;display:block}
+.seal img{width:56px;height:56px;display:block}
+.hero-logo{display:block;width:clamp(120px,13vw,150px);height:auto;margin:10px auto 2px}
+.admin-logo{display:block;width:96px;height:auto;margin:0 auto 4px}
+@media (max-width:560px){.brand img{height:48px}.hero-logo{width:112px}}
+
+/* =================== OPENING PHOTO (bg-light.jpg) =================== */
+/* soft cream glow behind the names and envelope so they stay readable on the photo */
+.opening-inner::before{content:"";position:absolute;inset:-50px -70px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(245,240,228,.78) 0%,rgba(245,240,228,.5) 45%,rgba(245,240,228,0) 72%)}
+.opening .eyebrow,.opening-names{text-shadow:0 0 14px #f5f0e4,0 0 4px #f5f0e4}
+/* invitation stays centred on every screen size */
+/* stronger glow for the full-colour original photo */
+.opening-inner::before{inset:-60px -80px;background:radial-gradient(ellipse at center,rgba(245,240,228,.86) 0%,rgba(245,240,228,.62) 45%,rgba(245,240,228,0) 74%)}
+.opening .eyebrow,.opening-names{text-shadow:0 0 16px #f5f0e4,0 0 6px #f5f0e4,0 0 2px #f5f0e4}
+/* glow drawn as a soft shadow so it never makes the opening screen scroll */
+.opening-inner::before{inset:8% 4%;border-radius:50%;background:rgba(245,240,228,.62);box-shadow:0 0 90px 80px rgba(245,240,228,.62)}
+.opening-inner::before{inset:4% -2%;box-shadow:none;background:rgba(245,240,228,.72);filter:blur(48px)}
+
+
+/* family card: illustration + colour dots */
+.attire-photo{display:block;height:230px;width:auto;margin:16px auto 0;filter:drop-shadow(0 10px 12px rgba(58,79,75,.14))}
+.attire-card.family .attire-pair{margin-top:12px}
+.attire-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.attire-dots i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px #d9c9a8}
+.attire-look small{font:italic 13px var(--serif);color:var(--muted);margin-top:2px}
+@media (max-width:560px){.attire-photo{height:200px}}
+
+/* =================== OPENING ON PHONES: photo on top, fading into the paper =================== */
+/* iPad, laptop and PC keep the full-screen photo set on the opening element itself */
+.opening-photo{display:none}
+@media (max-width:1023px){
+  .opening{
+    background:#f5f0e4 !important;
+    display:flex !important;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:0 18px 22px !important;
+  }
+  .opening-photo{
+    display:block;flex:1 1 auto;min-height:200px;width:calc(100% + 36px);margin:0 -18px;
+    background:url(garden.jpg) 50% 22%/cover no-repeat; /* phone-only top photo */
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 100%);
+            mask-image:linear-gradient(180deg,#000 0%,#000 62%,transparent 100%);
+  }
+  .opening-inner{flex:none;margin-top:-28px}
+  .opening-inner::before{display:none}
+  .opening .eyebrow,.opening-names{text-shadow:0 0 12px #f5f0e4,0 0 4px #f5f0e4}
+  .opening-names{font-size:52px}
+  .envelope{width:min(64vw,250px);margin-top:92px}
+  .envelope.open .env-letter{transform:translateY(-48%)}
+  .open-button{margin-top:22px}
+  .opening-hint{margin-top:10px;font-size:15px}
+}
+
+/* phones: the eyebrow + names sit over the top of the photo */
+@media (max-width:1023px){
+  .opening-photo{background:linear-gradient(180deg,rgba(31,45,42,.55) 0%,rgba(31,45,42,.18) 26%,rgba(31,45,42,0) 42%),url(garden.jpg) 50% 22%/cover no-repeat}
+  .opening-inner{position:static;margin-top:-12px}
+  .opening .eyebrow,.opening-names{position:absolute;left:0;right:0;z-index:2;text-align:center;padding:0 16px}
+  .opening .eyebrow{top:calc(env(safe-area-inset-top,0px) + 30px);color:#f3e6c8;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .opening-names{top:calc(env(safe-area-inset-top,0px) + 52px);color:#fffaf0;text-shadow:0 2px 14px rgba(0,0,0,.5),0 0 2px rgba(0,0,0,.25)}
+}
+@media (max-width:1023px){.opening .eyebrow.light{color:#fdf3dc;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.45)}}
+
+/* phones: smoother blend between the photo and the paper (eased fades, warm cream wash) */
+@media (max-width:1023px){
+  .opening-photo{
+    background:
+      /* soft shade at the top so the names read, easing out */
+      linear-gradient(180deg,rgba(31,45,42,.50) 0%,rgba(31,45,42,.40) 7%,rgba(31,45,42,.29) 14%,rgba(31,45,42,.19) 21%,rgba(31,45,42,.11) 28%,rgba(31,45,42,.05) 35%,rgba(31,45,42,0) 44%),
+      /* warm cream wash that grows toward the bottom, so the photo's colours melt into the page */
+      linear-gradient(180deg,rgba(245,240,228,0) 46%,rgba(245,240,228,.10) 56%,rgba(245,240,228,.26) 66%,rgba(245,240,228,.46) 76%,rgba(245,240,228,.68) 86%,rgba(245,240,228,.88) 94%,#f5f0e4 100%),
+      url(garden.jpg) 50% 22%/cover no-repeat;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,.94) 58%,rgba(0,0,0,.82) 64%,rgba(0,0,0,.64) 70%,rgba(0,0,0,.45) 76%,rgba(0,0,0,.27) 82%,rgba(0,0,0,.13) 88%,rgba(0,0,0,.04) 94%,transparent 100%);
+            mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,.94) 58%,rgba(0,0,0,.82) 64%,rgba(0,0,0,.64) 70%,rgba(0,0,0,.45) 76%,rgba(0,0,0,.27) 82%,rgba(0,0,0,.13) 88%,rgba(0,0,0,.04) 94%,transparent 100%);
+  }
+  .opening-inner{margin-top:-46px}
+}
+
+/* =================== OPENING ON LAPTOP / PC: photo on the right, fading into the paper on the left =================== */
+@media (min-width:1024px){
+  .opening{
+    background:#f5f0e4 !important;
+    display:grid !important;place-items:safe center start !important;
+    padding:20px 0 20px max(6vw,48px) !important;
+  }
+  .opening-photo{
+    display:block;position:absolute;top:0;right:0;bottom:0;width:64%;z-index:0;
+    background:
+      linear-gradient(90deg,#f5f0e4 0%,rgba(245,240,228,.88) 6%,rgba(245,240,228,.68) 14%,rgba(245,240,228,.46) 24%,rgba(245,240,228,.26) 34%,rgba(245,240,228,.10) 44%,rgba(245,240,228,0) 54%),
+      url(garden.jpg) 60% 25%/cover no-repeat;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.04) 6%,rgba(0,0,0,.13) 12%,rgba(0,0,0,.27) 18%,rgba(0,0,0,.45) 24%,rgba(0,0,0,.64) 30%,rgba(0,0,0,.82) 36%,rgba(0,0,0,.94) 42%,#000 48%);
+            mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.04) 6%,rgba(0,0,0,.13) 12%,rgba(0,0,0,.27) 18%,rgba(0,0,0,.45) 24%,rgba(0,0,0,.64) 30%,rgba(0,0,0,.82) 36%,rgba(0,0,0,.94) 42%,#000 48%);
+  }
+  .opening-inner{position:relative;z-index:1;width:min(40vw,460px)}
+  .opening-inner::before{display:none}
+}
+/* upright iPad: same top-photo layout, a little larger */
+@media (min-width:768px) and (max-width:1023px){
+  .opening-names{font-size:72px;top:calc(env(safe-area-inset-top,0px) + 64px)}
+  .opening .eyebrow{top:calc(env(safe-area-inset-top,0px) + 40px);font-size:12px}
+  .envelope{width:min(52vw,340px);margin-top:120px}
+  .opening-hint{font-size:17px}
+}
+
+/* =================== RSVP by group: one row per person =================== */
+.member-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.member-quick{display:flex;gap:6px;flex-wrap:wrap}
+.chip-btn{background:transparent;border:1px solid #ffffff55;color:#f3efe4;border-radius:999px;padding:6px 12px;font:500 11px var(--sans);letter-spacing:.4px;cursor:pointer;transition:background .2s,border-color .2s}
+.chip-btn:hover{background:#ffffff1a;border-color:#ffffffaa}
+.member-list{display:flex;flex-direction:column;border-top:1px solid #ffffff26}
+.member{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #ffffff26}
+.member-name{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1}
+.member-name b{font:500 19px/1.2 var(--serif);color:#fff;overflow-wrap:anywhere}
+.member-me{font:600 9.5px var(--sans);letter-spacing:1.6px;text-transform:uppercase;color:#3f5551;background:#efe2c4;border-radius:999px;padding:2px 8px}
+.member-slot{font:italic 16px var(--serif);color:#e6dcc8}
+.rsvp-card .member input[type=text]{padding:9px 12px;font-size:14px;border-radius:10px}
+.member-choice{display:flex;flex:none;border:1px solid #ffffff4d;border-radius:999px;overflow:hidden}
+.member-choice label{position:relative;cursor:pointer}
+.member-choice input{position:absolute;opacity:0;pointer-events:none}
+.member-choice span{display:block;padding:8px 14px;font:600 11px var(--sans);letter-spacing:.8px;text-transform:uppercase;color:#e6dcc8;transition:background .2s,color .2s}
+.member-choice label+label span{border-left:1px solid #ffffff4d}
+.member-choice input[value=yes]:checked+span{background:var(--paper);color:var(--forest)}
+.member-choice input[value=no]:checked+span{background:#b07a6a;color:#fff}
+.member-choice input:focus-visible+span{outline:2px solid var(--gold-soft);outline-offset:-2px}
+@media (max-width:420px){
+  .member{flex-direction:column;align-items:stretch;gap:8px}
+  .member-choice{align-self:flex-start}
+}

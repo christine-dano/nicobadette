@@ -172,33 +172,29 @@
   }
 
   /* =====================================================================
-     RSVP
+     RSVP — by group
+     A guest searches any name in their group (main guest or companion),
+     sees everyone in the group, and answers for each person. Companions
+     without a name yet can be typed in.
      ===================================================================== */
-  const guests = (typeof GUEST_LIST !== 'undefined' ? GUEST_LIST : []).map((g) => {
-    const role = ['ninong', 'ninang'].includes(String(g.role).toLowerCase()) ? String(g.role).toLowerCase() : 'guest';
-    const listed = Math.max(1, Math.min(20, parseInt(g.seats, 10) || 1));
-    return {
-      name: String(g.name).trim(),
-      role,
-      // Ninong/ninang always count as 2: themselves + 1 companion (or the couple itself)
-      seats: role === 'guest' ? listed : 2,
-      couple: role !== 'guest' && listed > 1,
-      title: g.title ? String(g.title).trim() : '',
-    };
-  });
-  const NUM_WORDS = ['', 'isang', 'dalawang', 'tatlong', 'apat na', 'limang', 'anim na', 'pitong', 'walong', 'siyam na', 'sampung'];
-  const seatsText = (n) => (NUM_WORDS[n] ? NUM_WORDS[n] + ' (' + n + ')' : String(n)) + ' upuan';
   const endpoint = typeof RSVP_ENDPOINT !== 'undefined' ? String(RSVP_ENDPOINT).trim() : '';
-  const SAVED_KEY = 'nb_my_rsvp';
-  const LOCAL_KEY = 'nb_rsvp_local'; // used only when no Google Sheet is connected
+  const SAVED_KEY = 'nb_my_rsvp_v2';    // v2 = group RSVP; answers saved by the old form are ignored
+  const LOCAL_KEY = 'nb_rsvp_local_v2'; // used only when no Google Sheet is connected
 
   const norm = (s) => String(s || '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase().replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
+    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  const isSponsor = (g) => g.role === 'ninong' || g.role === 'ninang';
-  const roleLabel = (g) => (g.role === 'ninong' ? 'Ninong' : g.role === 'ninang' ? 'Ninang' : '');
-  const tagFor = (g) => (isSponsor(g) ? (g.title || roleLabel(g)) : g.title);
+  const groups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
+    const members = list.map((m, mi) => (typeof m === 'string'
+      ? { name: m.trim(), slot: '', key: norm(m) }
+      : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi }));
+    const title = members[0].name || 'Grupo ' + (gi + 1);
+    return { id: norm(title), title, members };
+  });
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const index = [];
+  groups.forEach((g) => g.members.forEach((m) => { if (m.name) index.push({ name: m.name, n: norm(m.name), group: g }); }));
 
   const searchInput = $('nameSearch');
   const sugList = $('nameSuggestions');
@@ -206,14 +202,12 @@
   const stepFind = $('stepFind');
   const stepRespond = $('stepRespond');
   const stepThanks = $('stepThanks');
-  const plusOneBox = $('plusOneBox');
-  const plusOneName = $('plusOneName');
-  const countBox = $('countBox');
-  const guestCount = $('guestCount');
+  const memberList = $('memberList');
   const respondMsg = $('respondMsg');
   const submitBtn = $('submitBtn');
 
-  let current = null; // selected guest
+  let current = null;   // the group being answered
+  let currentWho = '';  // the name that was searched
   let activeIndex = -1;
   let matches = [];
 
@@ -221,38 +215,33 @@
     const nq = norm(q);
     if (nq.length < 2) return [];
     const words = nq.split(' ');
-    return guests.filter((g) => {
-      const n = norm(g.name);
-      const parts = n.split(' ');
-      return n.includes(nq) || words.every((w) => parts.some((p) => p.startsWith(w)));
-    }).slice(0, 6);
+    return index.filter((e) => {
+      const parts = e.n.split(' ');
+      return e.n.includes(nq) || words.every((w) => parts.some((p) => p.startsWith(w)));
+    }).slice(0, 8);
   }
 
   function renderSuggestions() {
     sugList.innerHTML = '';
-    matches.forEach((g, i) => {
+    matches.forEach((m, i) => {
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(i === activeIndex));
       const span = document.createElement('span');
-      span.textContent = g.name;
+      span.textContent = m.name;
       li.appendChild(span);
-      if (tagFor(g)) {
+      if (m.group.title !== m.name) {
         const tag = document.createElement('small');
-        tag.textContent = tagFor(g);
+        tag.textContent = 'Grupo ni ' + m.group.title;
         li.appendChild(tag);
       }
-      li.addEventListener('mousedown', (e) => { e.preventDefault(); chooseGuest(g); });
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); chooseGroup(m.group, m.name); });
       sugList.appendChild(li);
     });
-    const show = matches.length > 0;
-    sugList.hidden = !show;
-    searchInput.setAttribute('aria-expanded', String(show));
+    sugList.hidden = matches.length === 0;
+    searchInput.setAttribute('aria-expanded', String(matches.length > 0));
   }
-
-  function hideSuggestions() {
-    matches = []; activeIndex = -1; renderSuggestions();
-  }
+  function hideSuggestions() { matches = []; activeIndex = -1; renderSuggestions(); }
 
   searchInput.addEventListener('input', () => {
     findMsg.textContent = '';
@@ -261,16 +250,10 @@
     renderSuggestions();
   });
   searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown' && matches.length) {
-      e.preventDefault(); activeIndex = (activeIndex + 1) % matches.length; renderSuggestions();
-    } else if (e.key === 'ArrowUp' && matches.length) {
-      e.preventDefault(); activeIndex = (activeIndex - 1 + matches.length) % matches.length; renderSuggestions();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (activeIndex >= 0) chooseGuest(matches[activeIndex]); else lookUp();
-    } else if (e.key === 'Escape') {
-      hideSuggestions();
-    }
+    if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); activeIndex = (activeIndex + 1) % matches.length; renderSuggestions(); }
+    else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); activeIndex = (activeIndex - 1 + matches.length) % matches.length; renderSuggestions(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (activeIndex >= 0) chooseGroup(matches[activeIndex].group, matches[activeIndex].name); else lookUp(); }
+    else if (e.key === 'Escape') hideSuggestions();
   });
   searchInput.addEventListener('blur', () => setTimeout(hideSuggestions, 120));
   $('findBtn').addEventListener('click', lookUp);
@@ -278,53 +261,81 @@
   function lookUp() {
     const q = norm(searchInput.value);
     if (!q) { findMsg.textContent = 'Pakisulat po ang inyong pangalan.'; return; }
-    const exact = guests.find((g) => norm(g.name) === q);
-    if (exact) return chooseGuest(exact);
+    const exact = index.find((e) => e.n === q);
+    if (exact) return chooseGroup(exact.group, exact.name);
     const m = findMatches(searchInput.value);
-    if (m.length === 1) return chooseGuest(m[0]);
-    if (m.length > 1) {
-      matches = m; activeIndex = -1; renderSuggestions();
-      findMsg.textContent = 'Piliin po ang inyong pangalan mula sa listahan.';
-      return;
-    }
-    findMsg.textContent = 'Paumanhin, hindi namin mahanap ang pangalang ito sa aming listahan. Pakisulat ito ayon sa nakasaad sa inyong imbitasyon, o makipag-ugnayan po sa amin.';
+    if (m.length === 1) return chooseGroup(m[0].group, m[0].name);
+    if (m.length > 1) { matches = m; activeIndex = -1; renderSuggestions(); findMsg.textContent = 'Piliin po ang inyong pangalan mula sa listahan.'; return; }
+    findMsg.textContent = 'Paumanhin, hindi namin mahanap ang pangalang ito. Subukan ang pangalan ng kasama ninyo sa paanyaya, o makipag-ugnayan po sa amin.';
   }
 
-  function chooseGuest(g) {
-    current = g;
+  // one row per person: name (or a box to type it) + Dadalo / Hindi
+  function renderMembers(group, who, previous) {
+    memberList.innerHTML = '';
+    group.members.forEach((m, i) => {
+      const prev = previous && previous[m.key];
+      const row = document.createElement('div');
+      row.className = 'member';
+      const left = document.createElement('div');
+      left.className = 'member-name';
+      if (m.name) {
+        const b = document.createElement('b');
+        b.textContent = m.name;
+        left.appendChild(b);
+        if (norm(m.name) === norm(who)) {
+          const me = document.createElement('span');
+          me.className = 'member-me';
+          me.textContent = 'Kayo';
+          left.appendChild(me);
+        }
+      } else {
+        const label = document.createElement('label');
+        label.className = 'member-slot';
+        label.setAttribute('for', 'slot' + i);
+        label.textContent = m.slot;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'slot' + i;
+        input.maxLength = 120;
+        input.placeholder = 'Ilagay ang pangalan (opsyonal)';
+        input.dataset.slotInput = String(i);
+        if (prev && prev.name) input.value = prev.name;
+        left.appendChild(label);
+        left.appendChild(input);
+      }
+      const choice = document.createElement('div');
+      choice.className = 'member-choice';
+      choice.setAttribute('role', 'radiogroup');
+      choice.setAttribute('aria-label', 'Sagot para kay ' + (m.name || m.slot));
+      [['yes', 'Dadalo'], ['no', 'Hindi']].forEach(([val, text]) => {
+        const lab = document.createElement('label');
+        const r = document.createElement('input');
+        r.type = 'radio'; r.name = 'm' + i; r.value = val;
+        if (prev && prev.attending === val) r.checked = true;
+        const span = document.createElement('span');
+        span.textContent = text;
+        lab.appendChild(r); lab.appendChild(span);
+        choice.appendChild(lab);
+      });
+      row.appendChild(left);
+      row.appendChild(choice);
+      memberList.appendChild(row);
+    });
+  }
+
+  function chooseGroup(group, who, previous) {
+    current = group;
+    currentWho = who || group.title;
     hideSuggestions();
-    searchInput.value = g.name;
+    searchInput.value = currentWho;
     findMsg.textContent = '';
-
-    $('helloName').textContent = g.name;
-    const badge = $('roleBadge');
-    badge.textContent = isSponsor(g) ? tagFor(g) + ' · Pangunahing Sponsor' : g.title;
-    badge.hidden = !badge.textContent;
-
-    let note;
-    if (isSponsor(g)) {
-      const word = g.title ? g.title.toLowerCase().replace('&', 'at') : roleLabel(g).toLowerCase();
-      note = 'Lubos naming ikinararangal na kayo ay maging ' + word + ' namin. ' + (g.couple
-        ? 'Nakalaan para sa inyong dalawa ang dalawang (2) upuan.'
-        : 'Nakalaan para sa inyo ang dalawang (2) upuan — para sa inyo at sa inyong kasama.');
-    } else if (g.seats > 1) {
-      note = 'Nakalaan para sa inyo ang ' + seatsText(g.seats) + '. Ipaalam lamang po sa amin kung ilan sa inyo ang makadadalo. Dahil sa limitadong espasyo, hindi na po kami makatatanggap ng karagdagang bisita.';
-    } else {
-      note = 'Nakalaan para sa inyo ang isang (1) upuan. Dahil sa limitadong espasyo, hindi po kami makatatanggap ng karagdagang kasama. Maraming salamat sa pag-unawa.';
-    }
-    $('seatNote').textContent = note;
-
-    guestCount.innerHTML = '';
-    for (let n = g.seats; n >= 1; n--) {
-      const opt = document.createElement('option');
-      opt.value = n;
-      opt.textContent = n === g.seats ? n + ' — lahat kami' : String(n);
-      guestCount.appendChild(opt);
-    }
-
-    stepRespond.reset();
-    countBox.hidden = true;
-    plusOneBox.hidden = true;
+    $('helloName').textContent = currentWho;
+    const n = group.members.length;
+    $('seatNote').textContent = n === 1
+      ? 'Nakalaan para sa inyo ang isang (1) upuan.'
+      : 'Kasama ninyo sa paanyayang ito ang ' + (n - 1) + ' pang ' + (n - 1 === 1 ? 'tao' : 'tao') + '. Pakisagot po para sa bawat isa.';
+    renderMembers(group, currentWho, previous && previous.byKey);
+    $('message').value = (previous && previous.message) || '';
     respondMsg.textContent = '';
     stepFind.hidden = true;
     stepThanks.hidden = true;
@@ -338,42 +349,33 @@
     searchInput.value = '';
     searchInput.focus();
   });
-
-  stepRespond.addEventListener('change', (e) => {
-    if (e.target.name === 'attending') {
-      const yes = e.target.value === 'yes';
-      plusOneBox.hidden = !(yes && current && isSponsor(current) && !current.couple);
-      countBox.hidden = !(yes && current && !isSponsor(current) && current.seats > 1);
-      respondMsg.textContent = '';
-    }
-  });
+  $('allYes').addEventListener('click', () => memberList.querySelectorAll('input[value=yes]').forEach((r) => { r.checked = true; }));
+  $('allNo').addEventListener('click', () => memberList.querySelectorAll('input[value=no]').forEach((r) => { r.checked = true; }));
 
   stepRespond.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!current) return;
-    const choice = stepRespond.querySelector('input[name=attending]:checked');
-    if (!choice) { respondMsg.textContent = 'Pakipili po kung kayo ay makadadalo.'; return; }
-
-    const attending = choice.value;
-    // Ninong/ninang: companion name is optional — they always count as 2.
-    const plusOne = attending === 'yes' && isSponsor(current) && !current.couple ? plusOneName.value.trim() : '';
-
-    const payload = {
-      name: current.name,
-      role: current.role,
-      attending,
-      count: attending !== 'yes' ? 0 : isSponsor(current) ? 2 : (current.seats > 1 ? Number(guestCount.value) : 1),
-      plusOne,
-      message: $('message').value.trim(),
-    };
+    const members = [];
+    for (let i = 0; i < current.members.length; i++) {
+      const m = current.members[i];
+      const picked = stepRespond.querySelector('input[name="m' + i + '"]:checked');
+      if (!picked) {
+        respondMsg.textContent = 'Pakipili po ng "Dadalo" o "Hindi" para kay ' + (m.name || m.slot) + '.';
+        return;
+      }
+      const typed = m.name ? '' : (stepRespond.querySelector('[data-slot-input="' + i + '"]').value || '').trim();
+      members.push({ key: m.key, name: m.name || typed, slot: m.slot, attending: picked.value });
+    }
+    const payload = { group: current.title, by: currentWho, members, message: $('message').value.trim() };
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Ipinapadala...';
     respondMsg.textContent = '';
     try {
       await sendRsvp(payload);
-      localStorage.setItem(SAVED_KEY, JSON.stringify(payload));
-      showThanks(payload);
+      const saved = { groupId: current.id, by: currentWho, message: payload.message, members };
+      localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+      showThanks(saved);
     } catch (err) {
       console.error(err);
       respondMsg.textContent = 'Hindi po naipadala ang inyong tugon. Pakisuri ang inyong internet at subukang muli.';
@@ -385,55 +387,49 @@
 
   async function sendRsvp(payload) {
     if (!endpoint) {
-      // Test mode: no Google Sheet connected yet — keep it in this browser only.
+      // Test mode: no Google Sheet connected — keep it in this browser only.
       console.warn('RSVP_ENDPOINT is empty in guest-list.js — response saved only in this browser.');
-      const all = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]').filter((r) => norm(r.name) !== norm(payload.name));
-      all.push(Object.assign({ time: new Date().toISOString() }, payload));
+      const all = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]').filter((r) => norm(r.group) !== norm(payload.group));
+      const time = new Date().toISOString();
+      payload.members.forEach((m) => all.push({ time, group: payload.group, key: m.key, name: m.name, slot: m.slot, attending: m.attending, message: payload.message, by: payload.by }));
       localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
       return;
     }
-    // text/plain body keeps this a "simple" request so Google Apps Script accepts it without CORS preflight.
+    // text/plain body keeps this a "simple" request, so Google Apps Script accepts it without a CORS preflight
     const res = await fetch(endpoint, { method: 'POST', body: JSON.stringify(payload) });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'RSVP failed');
   }
 
-  function showThanks(p) {
+  function showThanks(saved) {
     stepFind.hidden = true;
     stepRespond.hidden = true;
     stepThanks.hidden = false;
-    if (p.attending === 'yes') {
-      const who = p.plusOne ? 'kayo at si ' + p.plusOne
-        : p.count === 2 ? 'kayong dalawa'
-        : p.count > 1 ? 'kayong ' + p.count : 'kayo';
+    const yes = saved.members.filter((m) => m.attending === 'yes');
+    const label = (m) => m.name || m.slot;
+    if (yes.length) {
       $('thanksTitle').textContent = 'Kita-kits!';
-      $('thanksText').textContent = 'Salamat, ' + p.name + '. Natanggap na namin ang inyong tugon. Inaasahan namin ' + who +
-        ' sa Enero 23, 2027 sa Kawayan Eco Park.';
+      $('thanksText').textContent = 'Salamat, ' + saved.by + '. Natanggap na namin ang inyong tugon. ' +
+        'Inaasahan namin sa Enero 23, 2027: ' + yes.map(label).join(', ') + '.' +
+        (yes.length < saved.members.length ? ' (' + (saved.members.length - yes.length) + ' ang hindi makadadalo.)' : '');
     } else {
       $('thanksTitle').textContent = 'Maraming salamat';
-      $('thanksText').textContent = p.name + ', nakalulungkot na hindi kayo makadadalo, ngunit lubos naming pinahahalagahan ang inyong pagmamahal at mga dasal.';
+      $('thanksText').textContent = saved.by + ', nakalulungkot na hindi kayo makadadalo, ngunit lubos naming pinahahalagahan ang inyong pagmamahal at mga dasal.';
     }
   }
 
   $('changeBtn').addEventListener('click', () => {
     const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
-    const g = saved && guests.find((x) => norm(x.name) === norm(saved.name));
-    if (!g) {
-      stepThanks.hidden = true; stepFind.hidden = false; return;
-    }
-    chooseGuest(g);
-    const radio = stepRespond.querySelector('input[name=attending][value=' + saved.attending + ']');
-    if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
-    if (saved.count > 1) guestCount.value = String(saved.count);
-    if (saved.plusOne) {
-      plusOneName.value = saved.plusOne;
-    }
-    $('message').value = saved.message || '';
+    const g = saved && byId.get(saved.groupId);
+    if (!g) { stepThanks.hidden = true; stepFind.hidden = false; return; }
+    const byKey = {};
+    saved.members.forEach((m) => { byKey[m.key] = m; });
+    chooseGroup(g, saved.by, { byKey, message: saved.message });
   });
 
   // Returning visitor who already answered on this device
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
-    if (saved && guests.some((g) => norm(g.name) === norm(saved.name))) showThanks(saved);
+    if (saved && byId.has(saved.groupId)) showThanks(saved);
   } catch (_) { /* ignore */ }
 })();
