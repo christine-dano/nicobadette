@@ -1,4 +1,4 @@
-const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzWRkiT8HENkHoIj1Qluav9W2MQ1C08P-OJzROVpoz2JcxGJfnCWlr07pDpZbI4nGJsEg/exec';
+const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxQNlAk63Wuu2Zo3WoB1cbnl2PT2nKDHAdglHEk4Shc8rELs0EYB0YgbNmiuQbHRWs_sg/exec';
 
 const GUEST_GROUPS = [
   ["Espirito Dano Jr", "Eliza Dano", "Chona Dano", "Christian Dano", "Kristine Noelle Guetierrez", "Scarlett Aeri Dano", "Christine Dano", "Kian Carlo Gallenito"],
