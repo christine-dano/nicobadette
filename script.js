@@ -21,9 +21,15 @@
     if (!host || !wrap || !btn) return { start() {} };
     const videoId = host.dataset.video;
     const name = (host.dataset.title || 'ang awit') + (host.dataset.artist ? ' ni ' + host.dataset.artist : '');
+    // Only play part of the song (seconds). data-end="0" or missing = play to the end.
+    const clipStart = parseFloat(host.dataset.start) || 0;
+    const clipEnd = parseFloat(host.dataset.end) || 0;
+    const VOLUME = 70;
+    const FADE = 3; // seconds of fade-out before looping back
     let player = null;
     let ready = false;
     let wantPlay = false;
+    let watch = null;
 
     function setPlaying(on) {
       wrap.classList.toggle('playing', on);
@@ -31,20 +37,41 @@
       btn.setAttribute('aria-label', (on ? 'I-pause ang ' : 'I-play ang ') + name);
     }
 
+    function restart() {
+      player.seekTo(clipStart, true);
+      player.setVolume(VOLUME);
+      player.playVideo();
+    }
+
+    // While playing, fade out near the end of the clip and jump back to its start.
+    function watchClip(on) {
+      clearInterval(watch);
+      if (!on || !clipEnd) return;
+      watch = setInterval(function () {
+        const t = player.getCurrentTime();
+        if (t >= clipEnd || t < clipStart - 1) { restart(); return; }
+        const left = clipEnd - t;
+        player.setVolume(left < FADE ? Math.max(0, Math.round(VOLUME * left / FADE)) : VOLUME);
+      }, 200);
+    }
+
     window.onYouTubeIframeAPIReady = function () {
       player = new YT.Player(host, {
         videoId: videoId,
         width: '100%',
         height: '100%',
-        playerVars: { rel: 0, playsinline: 1, loop: 1, playlist: videoId, modestbranding: 1 },
+        playerVars: { rel: 0, playsinline: 1, modestbranding: 1, start: Math.floor(clipStart) },
         events: {
           onReady: function () {
             ready = true;
-            player.setVolume(70);
+            player.setVolume(VOLUME);
             if (wantPlay) player.playVideo();
           },
           onStateChange: function (e) {
-            setPlaying(e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+            const playing = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING;
+            setPlaying(playing);
+            watchClip(e.data === YT.PlayerState.PLAYING);
+            if (e.data === YT.PlayerState.ENDED) restart(); // loop
           },
         },
       });

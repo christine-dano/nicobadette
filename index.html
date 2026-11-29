@@ -9,11 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="locked">
 
-<!-- Reusable botanical drawings -->
+<!-- Background -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="sprig" viewBox="0 0 120 60">
     <path d="M6 52 C34 46 64 32 112 11" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
@@ -34,7 +34,8 @@
     <circle r="4.4" cx="-3.2" cy="4.4"/><circle r="4.4" cx="-5.1" cy="-1.7"/>
     <circle r="2.4" fill="#f5ecdc"/>
   </symbol>
-  <!-- Dress code drawings (black pants use currentColor) -->
+
+  <!-- Dress code -->
   <symbol id="look-barong" viewBox="0 0 60 90">
     <path d="M22 8l8 6 8-6 11 5 7 37-7 2-6-27v29H17V25l-6 27-7-2 7-37z"/>
     <path d="M30 14v24"/><circle cx="30" cy="20" r=".9"/><circle cx="30" cy="27" r=".9"/><circle cx="30" cy="34" r=".9"/>
@@ -130,7 +131,6 @@
     </g>
   </symbol>
 
-  <!-- faceless watercolor couple: groom in barong, bride in gown with veil -->
   <symbol id="couple" viewBox="0 0 120 200" overflow="visible">
     <ellipse cx="62" cy="196" rx="52" ry="5" fill="#8e956a" opacity=".35"/>
     <path d="M76 30Q60 100 64 196H104Q104 110 90 30Z" fill="#fff" opacity=".55"/>
@@ -163,7 +163,6 @@
     </g>
   </symbol>
 
-  <!-- simple mountain ridges for section edges (colour comes from CSS) -->
   <symbol id="ridges" viewBox="0 0 1200 200" preserveAspectRatio="none">
     <g filter="url(#wc)" fill="currentColor">
       <path opacity=".35" d="M-40 120Q100 70 200 90Q300 40 400 70Q500 30 600 60Q700 20 800 65Q900 45 1000 75Q1100 50 1200 80H1240V250H-40Z"/>
@@ -266,8 +265,8 @@
 <!-- ========== EVENT DETAILS ========== -->
 <section class="event-section">
   <div class="event-photo reveal">
-    <!-- To use your own photo, replace the div below with: <img src="photos/couple.jpg" alt="Nico at Badette"> -->
-    <div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="520" y="246" width="66" height="110"/></svg></div>
+    <!-- <div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="520" y="246" width="66" height="110"/></svg></div> -->
+    <div class="scene arch-scene"><img src="couch.jpg" alt=""></div>
   </div>
   <div class="event-info reveal">
     <p class="eyebrow">ANG PAGDIRIWANG</p>
@@ -294,9 +293,6 @@
 </section>
 
 <!-- ========== PROGRAM ========== -->
-<!-- EDIT: change the times, titles and descriptions below to match your actual program.
-     Copy a whole <li>...</li> to add a step, delete one to remove it.
-     Add class="tl-main" to an <li> to highlight it (like the ceremony). -->
 <section class="program-section" id="program">
   <div class="reveal">
     <p class="eyebrow">ANG DALOY NG PAGDIRIWANG</p>
@@ -304,42 +300,22 @@
     <h2>Mga sandaling ating pagsasaluhan</h2>
   </div>
   <ol class="timeline">
-    <li class="reveal">
-      <time>2:30 <small>ng hapon</small></time>
-      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h4L19 9l-4-4L5 15z"/><path d="M13 7l4 4"/></svg></span>
-      <div class="tl-body"><h3>Pagdating ng mga Bisita</h3><p>Pumirma sa aming guestbook at humanap ng komportableng upuan.</p></div>
-    </li>
     <li class="reveal tl-main">
-      <time>3:00 <small>ng hapon</small></time>
       <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M10.5 5.5l1.5-2 1.5 2-1.5 1.5z"/></svg></span>
       <div class="tl-body"><h3>Seremonya ng Kasal</h3><p>Ang pag-iisang dibdib nina Nico at Badette sa harap ng Diyos at ng mga mahal sa buhay.</p></div>
     </li>
     <li class="reveal">
-      <time>4:00 <small>ng hapon</small></time>
       <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l-6 7z"/><path d="M12 11v8M8 20h8"/></svg></span>
       <div class="tl-body"><h3>Cocktails at Larawan</h3><p>Kaunting salo-salo habang kumukuha ng larawan kasama ang bagong kasal.</p></div>
     </li>
     <li class="reveal">
-      <time>5:00 <small>ng hapon</small></time>
       <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3"/><path d="M17 21V3c-2.5 1.5-3 6-3 9h3"/></svg></span>
       <div class="tl-body"><h3>Hapunan at Salu-salo</h3><p>Sabay-sabay tayong kumain, magkuwentuhan, at magdiwang.</p></div>
     </li>
-    <!-- <li class="reveal">
-      <time>7:30 <small>ng gabi</small></time>
-      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg></span>
-      <div class="tl-body"><h3>Unang Sayaw at Pagbati</h3><p>Ang unang sayaw ng mag-asawa, kasunod ang mga mensahe at toast.</p></div>
-    </li>
-    <li class="reveal">
-      <time>8:30 <small>ng gabi</small></time>
-      <span class="tl-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span>
-      <div class="tl-body"><h3>Kasiyahan at Sayawan</h3><p>Sayawan at kasiyahan hanggang sa huling kanta!</p></div>
-    </li> -->
   </ol>
 </section>
 
 <!-- ========== ATTIRE ========== -->
-<!-- EDIT: change the outfit descriptions and colors below to your actual dress code.
-     Each color circle uses style="--c:#hexcode". -->
 <section class="attire-section" id="attire">
   <svg class="corner corner-tl" aria-hidden="true"><use href="#sprig"/></svg>
   <div class="reveal">
@@ -428,15 +404,12 @@
     <p class="body-copy">Sa dami ng taong maaaring makilala, pinagtagpo ang aming mga landas. Sa bawat tawanan, pagsubok, at munting alaala, mas pinili naming sabay na mangarap at magmahal. Ngayon, handa na kaming simulan ang panibagong kabanata — magkasama, habang-buhay.</p>
   </div>
   <div class="story-photos">
-    <!-- Replace a placeholder with: <img src="photos/story-1.jpg" alt=""> -->
-    <figure class="arch reveal"><div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/></svg></div><figcaption>Noong una</figcaption></figure>
-    <figure class="arch arch-low reveal"><div class="scene arch-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/></svg></div><figcaption>Ngayon at magpakailanman</figcaption></figure>
+    <figure class="arch reveal"><div class="scene arch-scene"><img src="garden.jpg" alt=""></div><figcaption>Noong una</figcaption></figure>
+    <figure class="arch arch-low reveal"><div class="scene arch-scene"><img src="bike.jpg" alt=""></div><figcaption>Ngayon at magpakailanman</figcaption></figure>
   </div>
 </section>
 
 <!-- ========== OUR SONG ========== -->
-<!-- The official music video from TJ Monterde's YouTube channel. To change the song,
-     change data-video (the part after "v=" in the YouTube link) and the title/artist text. -->
 <section class="song-section" id="song">
   <div class="reveal">
     <p class="eyebrow">ANG AMING AWIT</p>
@@ -444,7 +417,10 @@
     <p class="song-artist">TJ Monterde</p>
   </div>
   <div class="song-frame reveal">
-    <div id="ytPlayer" data-video="v82VtUUGFqk" data-title="Palagi" data-artist="TJ Monterde"></div>
+    <!-- Official lyric video (TJ Monterde's channel). Plays only data-start to data-end (seconds):
+         0 → 70 = first verse + chorus, then fades out and starts again.
+         Full official music video instead: data-video="v82VtUUGFqk" (its timings are different). -->
+    <div id="ytPlayer" data-video="-pz8RfOWS18" data-start="0" data-end="70" data-title="Palagi" data-artist="TJ Monterde"></div>
   </div>
   <p class="song-note reveal">Ang awit na sasabay sa aming paglalakad patungo sa habang-buhay.</p>
 </section>
@@ -458,13 +434,11 @@
     <p class="body-copy">Ilang piling sandali mula sa aming kuwento. Dito rin namin ibabahagi ang mga alaala ng aming espesyal na araw.</p>
   </div>
   <div class="gallery-grid">
-    <!-- Replace each placeholder div with: <img src="photos/1.jpg" alt=""> -->
     <div class="gallery-item reveal"><div class="photo-placeholder"><span>01</span></div></div>
     <div class="gallery-item reveal"><div class="photo-placeholder alt"><span>02</span></div></div>
     <div class="gallery-item reveal"><div class="photo-placeholder deep"><span>03</span></div></div>
     <div class="gallery-item reveal"><div class="photo-placeholder blush"><span>04</span></div></div>
   </div>
-  <!-- To add a video, replace this div with your YouTube/Vimeo <iframe> -->
   <div class="video-placeholder reveal">
     <div class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></div>
     <p>PRENUP / WEDDING FILM</p>
@@ -499,7 +473,7 @@
   </div>
 
   <div class="rsvp-card reveal">
-    <!-- Step 1: find name -->
+    <!-- SEARCH NAMES -->
     <div class="rsvp-step" id="stepFind">
       <label for="nameSearch" class="field-label">Ang inyong buong pangalan</label>
       <div class="search-wrap">
@@ -510,7 +484,7 @@
       <p class="form-msg" id="findMsg" role="status"></p>
     </div>
 
-    <!-- Step 2: respond -->
+    <!-- RESPONDS -->
     <form class="rsvp-step" id="stepRespond" hidden novalidate>
       <div class="guest-hello">
         <p class="script" id="helloName">Mahal naming bisita</p>
@@ -549,7 +523,6 @@
       <p class="form-msg" id="respondMsg" role="status"></p>
     </form>
 
-    <!-- Step 3: thank you -->
     <div class="rsvp-step rsvp-thanks" id="stepThanks" hidden>
       <svg class="thanks-bloom" aria-hidden="true"><use href="#bloom"/></svg>
       <p class="script" id="thanksTitle">Maraming salamat!</p>
@@ -578,7 +551,6 @@
 
 <footer>GINAWA NANG MAY PAG-IBIG <span>♥</span> NICO &amp; BADETTE</footer>
 
-<!-- floating music button (appears after the envelope is opened) -->
 <div class="music" id="music" hidden>
   <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="I-play ang Palagi ni TJ Monterde">
     <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>
@@ -587,7 +559,7 @@
   <a class="music-label" href="#song"><b>Palagi</b><span>TJ Monterde</span></a>
 </div>
 
-<script src="guest-list.js?v=4"></script>
-<script src="script.js?v=4"></script>
+<script src="guest-list.js?v=5"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

@@ -1,30 +1,5 @@
-/* =====================================================================
-   NICO & BADETTE — GUEST LIST & RSVP SETTINGS
-   This is the only file you need to edit to manage your guests.
-   ===================================================================== */
-
-/*
-  1) RSVP_ENDPOINT
-     Your Google Apps Script "Web app" URL (see the setup steps at the top
-     of google-sheet-script.js). RSVPs are sent to your Google Sheet.
-*/
 const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzE5xXQHfVszNfgMVgp861MSxWYglSCtvURXU2811s2J9o-5JvSdqUi3CAE6GLRWR5okg/exec';
 
-/*
-  2) GUEST_LIST
-     Only the names on this list can RSVP. Each line is ONE invitation.
-
-     name   → how the guest will search for it (type it like the invitation)
-     role   → 'guest'  : regular guest, no plus one
-              'ninong' / 'ninang' : principal sponsor, automatically 2 seats
-                                    (sila + 1 kasama; "Mr. & Mrs." = silang dalawa)
-     seats  → (optional) how many people this invitation is for. Default 1.
-              Use it for families and couples, e.g. "Baloca Family", seats: 6.
-              They answer once and choose how many of them are coming.
-     title  → (optional) shown as a little badge, e.g. 'Bridesmaid'
-
-     Copied from "WEDDING CHECKLIST FINAL" → LIST OF GUEST1 tab.
-*/
 const GUEST_LIST = [
   /* ---------- Parents ---------- */
   { name: 'Mrs. Elizabeth Pabalinas', role: 'guest', title: "Groom's Parent" },
