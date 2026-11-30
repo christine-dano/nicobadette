@@ -31,10 +31,22 @@
     let wantPlay = false;
     let watch = null;
 
+    // Vintage record player in the "Ang Aming Awit" section (spins while the song plays)
+    const deck = $('turntable');
+    const deckBtn = $('ttBtn');
+    const deckRecord = $('ttRecord');
+    const deckHint = $('ttHint');
+
     function setPlaying(on) {
       wrap.classList.toggle('playing', on);
       btn.setAttribute('aria-pressed', String(on));
       btn.setAttribute('aria-label', (on ? 'I-pause ang ' : 'I-play ang ') + name);
+      if (deck) {
+        deck.classList.toggle('playing', on);
+        deckBtn.setAttribute('aria-pressed', String(on));
+        deckBtn.setAttribute('aria-label', (on ? 'I-pause ang ' : 'I-play ang ') + name);
+        deckHint.textContent = on ? 'Tumutugtog · Palagi' : 'Pindutin ang plaka upang tumugtog';
+      }
     }
 
     function restart() {
@@ -81,12 +93,16 @@
     api.async = true;
     document.head.appendChild(api);
 
-    btn.addEventListener('click', function () {
+    function toggle() {
+      wrap.hidden = false;
       if (!ready) { wantPlay = !wantPlay; setPlaying(wantPlay); return; }
       const st = player.getPlayerState();
       if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) player.pauseVideo();
       else player.playVideo();
-    });
+    }
+    btn.addEventListener('click', toggle);
+    if (deckBtn) deckBtn.addEventListener('click', toggle);
+    if (deckRecord) deckRecord.addEventListener('click', toggle);
 
     return {
       start: function () {

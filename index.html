@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body class="locked">
 
@@ -177,11 +177,8 @@
 <div class="petals" id="petals" aria-hidden="true"></div>
 
 <!-- ========== OPENING ENVELOPE ========== -->
-<!-- Opening photo: your original bg.jpg, filling the whole screen.
-     (bg-light.jpg is a softer copy you can switch to by changing bg.jpg below.) -->
 <div class="opening" id="opening" style="background-image: url(bg.jpg); background-repeat: no-repeat; background-size: cover; background-position: 66% center;">
   <div class="opening-photo" aria-hidden="true"></div>
-  <!-- <div class="scene opening-scene"><svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#land" width="1200" height="400"/><use href="#couple" x="745" y="252" width="66" height="110"/></svg></div> -->
   <div class="opening-inner">
     <p class="eyebrow light">ISANG PAGDIRIWANG NG PAG-IBIG</p>
     <p class="script opening-names">Nico &amp; Badette</p>
@@ -417,12 +414,38 @@
     <p class="script section-script">Palagi</p>
     <p class="song-artist">TJ Monterde &amp; KZ Tandingan · Live Sessions</p>
   </div>
-  <div class="song-frame reveal">
-    <!-- "PALAGI - TJxKZ | LIVE SESSIONS" (TJ Monterde's official channel). Plays only data-start to data-end (seconds):
-         236 → 280 = the final chorus TJ and KZ sing together (3:56 → 4:40), then fades out and starts again.
-         (Whole duet part: 169 → 280. First verse + chorus: 52 → 140.)
-         Other official versions: lyric video "-pz8RfOWS18" (use 0 → 70), music video "v82VtUUGFqk". -->
-    <div id="ytPlayer" data-video="fu9yk7gCTbc" data-start="236" data-end="280" data-title="Palagi" data-artist="TJ Monterde &amp; KZ Tandingan"></div>
+  <!-- Vintage record player. The YouTube player is still here (invisible, behind it) and plays the song. -->
+  <div class="turntable reveal" id="turntable">
+    <div class="tt-yt" aria-hidden="true">
+      <div id="ytPlayer" data-video="fu9yk7gCTbc" data-start="236" data-end="280" data-title="Palagi" data-artist="TJ Monterde &amp; KZ Tandingan"></div>
+    </div>
+    <div class="tt-box">
+      <div class="tt-plate">
+        <div class="tt-platter">
+          <button class="tt-record" id="ttRecord" type="button" tabindex="-1" aria-hidden="true">
+            <span class="tt-label"><img src="logo-cream.png" alt=""></span>
+          </button>
+          <span class="tt-sheen" aria-hidden="true"></span>
+        </div>
+        <svg class="tt-arm" viewBox="0 0 100 80" aria-hidden="true">
+          <circle class="tt-rest" cx="82" cy="58" r="1.6"/>
+          <circle class="tt-base" cx="86" cy="14" r="6.2"/>
+          <circle class="tt-base-in" cx="86" cy="14" r="3.4"/>
+          <g class="tt-swing">
+            <circle class="tt-weight" cx="86" cy="5.6" r="2.4"/>
+            <path class="tt-rod" d="M86 7 L86 54 L80.5 61.5"/>
+            <rect class="tt-head" x="76.2" y="60" width="7" height="4.4" rx="1" transform="rotate(-36 79.7 62.2)"/>
+          </g>
+          <circle class="tt-pin" cx="86" cy="14" r="1.3"/>
+        </svg>
+        <button class="tt-btn" id="ttBtn" type="button" aria-pressed="false" aria-label="I-play ang Palagi ni TJ Monterde at KZ Tandingan">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        </button>
+        <span class="tt-speed">33⅓</span>
+      </div>
+    </div>
+    <p class="tt-hint" id="ttHint">Pindutin ang plaka upang tumugtog</p>
   </div>
   <p class="song-note reveal">Ang awit na sasabay sa aming paglalakad patungo sa habang-buhay.</p>
 </section>
@@ -550,7 +573,7 @@
   <a class="music-label" href="#song"><b>Palagi</b><span>TJ Monterde &amp; KZ Tandingan</span></a>
 </div>
 
-<script src="guest-list.js?v=6"></script>
-<script src="script.js?v=6"></script>
+<script src="guest-list.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
