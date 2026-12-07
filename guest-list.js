@@ -6,6 +6,7 @@ const GUEST_GROUPS = [
   ["Elvie Bucio", "Pedro Bucio", "Merry Grace Bucio", "Elyn Bucio", "Mary Abegail Bucio", "Edelyn Bucio"],
   ["Emelyn Bucio", "Jayvee Dela Cruz"],
   ["Elgin Sarino", "Rowena"],
+  ["John Angel Hinampas"],
   ["Estella Hinampas", "Jonna Bel Hinampas", "Jolina Hinampas", "Jackielyn Hinampas", "Ian Jerald Hinampas"],
   ["John Chris Bernardo", {"slot": "Asawa (Wife)"}, {"slot": "Anak 1"}, "Zaina Agniezkha Joy Bernardo"],
   ["Elizabeth Pabalinas", "Rolando Pabalinas"],
