@@ -112,6 +112,21 @@
     };
   })();
 
+  /* ---------- Prenup film: muted loop that plays only while it is on screen ---------- */
+  (function () {
+    const film = $('film');
+    if (!film) return;
+    film.muted = true;
+    film.defaultMuted = true;
+    const play = () => { const p = film.play(); if (p && p.catch) p.catch(() => {}); };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? play() : film.pause())), { threshold: 0.2 }).observe(film);
+    } else play();
+    // some phones (battery saver) block autoplay until the first tap anywhere
+    document.addEventListener('touchstart', play, { once: true, passive: true });
+    document.addEventListener('click', play, { once: true });
+  })();
+
   function openInvitation() {
     if (opened) return;
     opened = true;
