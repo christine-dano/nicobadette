@@ -96,8 +96,24 @@
         <input type="search" id="filterText" placeholder="Hanapin ang pangalan, grupo o papel...">
         <button class="btn btn-outline" id="refreshBtn" type="button">I-refresh</button>
         <button class="btn btn-solid" id="csvBtn" type="button">I-download (CSV)</button>
+        <button class="btn btn-solid add-group-btn" id="addGroupBtn" type="button">+ Magdagdag ng grupo</button>
       </div>
     </div>
+
+    <form class="add-panel" id="addPanel" hidden>
+      <div class="add-head">
+        <b id="addTitle">Bagong grupo ng bisita</b>
+        <small id="addHint">Ang unang pangalan ang pangunahing bisita. Iwanang blangko ang pangalan ng kasama kung hindi pa alam — ang bisita na ang magsusulat nito.</small>
+      </div>
+      <div id="addRows"></div>
+      <div class="add-actions">
+        <button class="btn btn-outline" id="addMoreBtn" type="button">+ Isa pang tao</button>
+        <span class="spacer"></span>
+        <button class="btn btn-outline" id="addCancelBtn" type="button">Kanselahin</button>
+        <button class="btn btn-solid" id="addSaveBtn" type="submit">I-save</button>
+      </div>
+      <p class="name-msg" id="addMsg"></p>
+    </form>
 
     <div class="table-wrap">
       <table>
@@ -119,8 +135,31 @@
   td.member-cell .slot{display:block;font:italic 12px var(--sans);color:var(--muted)}
   td.member-cell .role{display:inline-block;margin-top:4px;font:600 9.5px var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--forest);border:1px solid #cdbf9f;border-radius:999px;padding:2px 8px}
   td.member-cell .role.sponsor{background:#efe2c4;border-color:#c9ad74}
+  .edit-name{margin-left:8px;border:1px solid #d8ccb6;background:#fff;color:var(--gold);border-radius:999px;width:26px;height:26px;cursor:pointer;font-size:13px;line-height:1;vertical-align:1px}
+  .edit-name:hover{background:#f6f1e6;color:var(--forest)}
+  .name-editor{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .name-editor input{flex:1 1 220px;min-width:0;border:1px solid #c9ad74;border-radius:10px;padding:9px 12px;font:16px var(--serif);background:#fff}
+  .name-editor .btn{padding:9px 14px;font-size:10px}
+  .name-editor .name-msg{flex-basis:100%;font:italic 14px var(--serif);color:#9b3a45}
+  .add-panel{background:#fff;border:1px solid #c9ad74;border-radius:16px;padding:18px 20px;margin-bottom:16px}
+  .add-head b{display:block;font:600 19px var(--serif);color:var(--forest)}
+  .add-head small{display:block;font:italic 14px var(--serif);color:var(--muted);margin:2px 0 12px}
+  .add-row{display:grid;grid-template-columns:1fr 190px 34px;gap:8px;margin-bottom:8px;align-items:center}
+  .add-row input,.add-row select{border:1px solid #d8ccb6;border-radius:10px;padding:9px 12px;font:15px var(--serif);background:#fff;min-width:0}
+  .add-row select{font:13px var(--sans)}
+  .add-row .x{border:1px solid #d8ccb6;background:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--muted)}
+  .add-row .x:disabled{visibility:hidden}
+  .add-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .add-actions .spacer{flex:1}
+  .add-panel .btn{padding:10px 16px}
+  .add-panel .name-msg{font:italic 14px var(--serif);color:#9b3a45;margin:8px 0 0;min-height:18px}
+  .add-member{float:right;margin-right:14px;border:1px solid #d8ccb6;background:#fff;border-radius:999px;padding:3px 10px;font:600 9.5px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--forest);cursor:pointer}
+  .add-member:hover{background:#f6f1e6}
+  .del-guest{margin-left:6px;border:1px solid #e3c9c0;background:#fff;color:#9b3a45;border-radius:999px;width:26px;height:26px;cursor:pointer;font-size:12px;line-height:1;vertical-align:1px}
+  .new-tag{display:inline-block;margin-left:6px;font:600 9px var(--sans);letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--gold);border-radius:999px;padding:2px 7px;vertical-align:2px}
+  @media (max-width:640px){.add-row{grid-template-columns:1fr 34px}.add-row select{grid-column:1}.add-row .x{grid-row:1;grid-column:2}}
 </style>
-<script src="guest-list.js?v=8"></script>
+<script src="guest-list.js?v=9"></script>
 <script>
 (function () {
   'use strict';
@@ -130,26 +169,58 @@
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const ROLES = typeof GUEST_ROLES !== 'undefined' ? GUEST_ROLES : {};
-  const groups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
+  const RENAMED = typeof GUEST_RENAMED !== 'undefined' ? GUEST_RENAMED : {}; // new name → old name
+  const baseGroups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
     const members = list.map((m, mi) => (typeof m === 'string'
-      ? { name: m.trim(), slot: '', key: norm(m), role: ROLES[m.trim()] || '' }
+      ? { name: m.trim(), slot: '', key: norm(RENAMED[m.trim()] || m), role: ROLES[m.trim()] || '' }
       : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi, role: (m && m.role) || '' }));
     const title = members[0].name || 'Grupo ' + (gi + 1);
-    return { id: norm(title), title, members };
+    const sheetTitle = RENAMED[title] || title; // a renamed guest keeps the group name their answers were saved under
+    return { id: norm(sheetTitle), title, sheetTitle, members };
   });
+  // guest-list.js groups + groups/guests added with the + buttons (kept in the sheet's "Dagdag na Bisita" tab)
+  let groups = baseGroups;
+  let addedList = [];
+  function mergeAdded(list) {
+    addedList = list || [];
+    groups = baseGroups.map((g) => Object.assign({}, g, { members: g.members.slice() }));
+    const byGid = new Map(groups.map((g) => [g.id, g]));
+    addedList.forEach((a) => {
+      let g = byGid.get(a.id);
+      if (!g) { g = { id: a.id, title: a.group, sheetTitle: a.group, members: [], added: true }; groups.push(g); byGid.set(a.id, g); }
+      g.members.push(a.name
+        ? { name: a.name, slot: '', key: a.key, role: a.role || '', added: true }
+        : { name: '', slot: a.slot || 'Kasama', key: a.key, role: a.role || '', added: true });
+    });
+  }
+  const ROLE_CHOICES = ['Ninong', 'Ninang'].concat([...new Set(Object.values(ROLES))].filter((r) => !/^Nin/.test(r)));
+  const ADDED_LOCAL = 'nb_added_local'; // added guests when no Google Sheet is connected (test mode)
   const LABEL = { yes: 'Dadalo', no: 'Hindi dadalo', wait: 'Wala pang tugon' };
   let view = [];
   let filter = 'all';
+  let lastRows = [];
+  let adminKey = '';
+  let fixes = {};          // "groupId|key" → corrected name (from the sheet's "Pangalan" tab)
+  let editing = '';        // "groupId|key" of the name being edited
+  const NAMES_LOCAL = 'nb_names_local'; // name fixes when no Google Sheet is connected (test mode)
+  const setFixes = (list) => { fixes = {}; (list || []).forEach((n) => { fixes[n.id + '|' + n.key] = n.name; }); };
 
   async function load(key) {
     let rows;
-    if (!endpoint) rows = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
-    else {
+    if (!endpoint) {
+      rows = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+      setFixes(JSON.parse(localStorage.getItem(NAMES_LOCAL) || '[]'));
+      mergeAdded(JSON.parse(localStorage.getItem(ADDED_LOCAL) || '[]'));
+    } else {
       const res = await fetch(endpoint + '?key=' + encodeURIComponent(key) + '&t=' + Date.now());
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'error');
       rows = data.rows;
+      setFixes(data.names);
+      mergeAdded(data.added);
     }
+    adminKey = key;
+    lastRows = rows;
     build(rows);
   }
 
@@ -157,15 +228,17 @@
     const byKey = new Map();
     rows.forEach((r) => byKey.set(norm(r.group) + '|' + r.key, r));
     const used = new Set();
-    view = groups.map((g) => {
+    view = groups.filter((g) => g.members.length).map((g) => {
       let info = null;
       const people = g.members.map((m) => {
         const k = g.id + '|' + m.key;
         const r = byKey.get(k);
         if (r) { used.add(k); info = info || r; }
-        return { name: m.name || (r && r.name) || '', slot: m.slot, role: m.role, status: r ? (r.attending === 'yes' ? 'yes' : 'no') : 'wait', time: r ? r.time : '' };
+        const fixed = m.name ? fixes[k] || '' : '';
+        return { name: fixed || m.name || (r && r.name) || '', orig: m.name, fixed: !!fixed, id: g.id, key: m.key, added: !!m.added,
+          slot: m.slot, role: m.role, status: r ? (r.attending === 'yes' ? 'yes' : 'no') : 'wait', time: r ? r.time : '' };
       });
-      return { group: g.title, info, people, onList: true };
+      return { group: (g.members[0].name && people[0].name) || g.title, info, people, onList: true, g };
     });
     const extra = new Map();
     rows.forEach((r) => {
@@ -205,7 +278,7 @@
     let shown = 0;
     view.forEach((v) => {
       const groupHit = q && norm(v.group).includes(q);
-      const people = v.people.filter((p) => (filter === 'all' || p.status === filter) && (!q || groupHit || norm(p.name + ' ' + p.slot + ' ' + (p.role || '')).includes(q)));
+      const people = v.people.filter((p) => (filter === 'all' || p.status === filter) && (!q || groupHit || norm(p.name + ' ' + (p.orig || '') + ' ' + p.slot + ' ' + (p.role || '')).includes(q)));
       if (!people.length) return;
       shown++;
       const gr = document.createElement('tr');
@@ -218,7 +291,16 @@
       cnt.textContent = v.info ? yes + ' / ' + v.people.length + ' dadalo' : 'wala pang tugon';
       const b = document.createElement('b');
       b.textContent = 'Grupo ni ' + v.group + (v.onList ? '' : ' — Wala sa listahan');
-      gtd.appendChild(cnt); gtd.appendChild(b);
+      gtd.appendChild(cnt);
+      if (v.onList) {
+        const add = document.createElement('button');
+        add.type = 'button'; add.className = 'add-member'; add.textContent = '+ Kasama';
+        add.title = 'Magdagdag ng tao sa grupong ito';
+        add.addEventListener('click', () => openAdd(v.g, v.group));
+        gtd.appendChild(add);
+      }
+      gtd.appendChild(b);
+      if (v.g && v.g.added) { const nt = document.createElement('span'); nt.className = 'new-tag'; nt.textContent = 'Dinagdag'; gtd.appendChild(nt); }
       if (v.info) {
         const sm = document.createElement('small');
         sm.textContent = 'Sumagot si ' + (v.info.by || '—') + (v.info.message ? ' · “' + v.info.message + '”' : '');
@@ -230,11 +312,23 @@
         const tr = document.createElement('tr');
         const td = document.createElement('td');
         td.className = 'member-cell';
-        if (p.name) {
-          td.textContent = p.name;
+        if (p.orig && editing === p.id + '|' + p.key) {
+          td.appendChild(editor(p));
+        } else if (p.name) {
+          td.appendChild(document.createTextNode(p.name));
+          if (p.orig) {
+            const ed = document.createElement('button');
+            ed.type = 'button'; ed.className = 'edit-name'; ed.textContent = '✎';
+            ed.title = 'Itama ang pangalan'; ed.setAttribute('aria-label', 'Itama ang pangalan ni ' + p.name);
+            ed.addEventListener('click', () => { editing = p.id + '|' + p.key; render(); });
+            td.appendChild(ed);
+          }
+          if (p.added) td.appendChild(delButton(p));
+          if (p.fixed) { const was = document.createElement('span'); was.className = 'slot'; was.textContent = 'Dating nakasulat: ' + p.orig; td.appendChild(was); }
           if (p.slot) { const s = document.createElement('span'); s.className = 'slot'; s.textContent = p.slot; td.appendChild(s); }
         } else {
           const i = document.createElement('i'); i.textContent = p.slot + ' (walang pangalan)'; td.appendChild(i);
+          if (p.added) td.appendChild(delButton(p));
         }
         if (p.role) { const ro = document.createElement('span'); ro.className = 'role' + (/^Nin/.test(p.role) ? ' sponsor' : ''); ro.textContent = p.role; td.appendChild(ro); }
         tr.appendChild(td);
@@ -257,6 +351,176 @@
       td.colSpan = 3; td.className = 'empty'; td.textContent = 'Walang tugmang bisita.';
       tr.appendChild(td); tbody.appendChild(tr);
     }
+  }
+
+  // inline box to correct a guest's name; saved to the sheet so the website shows it right away
+  function editor(p) {
+    const box = document.createElement('div');
+    box.className = 'name-editor';
+    const input = document.createElement('input');
+    input.type = 'text'; input.value = p.name; input.maxLength = 150;
+    input.setAttribute('aria-label', 'Bagong pangalan');
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'btn btn-solid'; save.textContent = 'I-save';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn btn-outline'; cancel.textContent = 'Kanselahin';
+    const msg = document.createElement('small'); msg.className = 'name-msg';
+    box.append(input, save, cancel);
+    if (p.fixed) {
+      const back = document.createElement('button'); back.type = 'button'; back.className = 'btn btn-outline'; back.textContent = 'Ibalik ang orihinal';
+      back.addEventListener('click', () => saveName(p, '', msg));
+      box.appendChild(back);
+    }
+    box.appendChild(msg);
+    save.addEventListener('click', () => saveName(p, input.value.trim() === p.orig ? '' : input.value.trim(), msg));
+    cancel.addEventListener('click', () => { editing = ''; render(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); save.click(); }
+      if (e.key === 'Escape') cancel.click();
+    });
+    setTimeout(() => { input.focus(); input.select(); }, 0);
+    return box;
+  }
+
+  async function saveName(p, name, msg) {
+    msg.textContent = 'Sine-save...';
+    try {
+      if (!endpoint) {
+        const list = JSON.parse(localStorage.getItem(NAMES_LOCAL) || '[]').filter((n) => !(n.id === p.id && n.key === p.key));
+        if (name) list.push({ id: p.id, key: p.key, name });
+        localStorage.setItem(NAMES_LOCAL, JSON.stringify(list));
+        setFixes(list);
+      } else {
+        // text/plain body = no CORS preflight, same as the RSVP form
+        const res = await fetch(endpoint, { method: 'POST', body: JSON.stringify({ action: 'rename', adminKey, id: p.id, key: p.key, original: p.orig, name }) });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'error');
+        setFixes(data.names);
+      }
+      editing = '';
+      build(lastRows);
+    } catch (err) {
+      msg.textContent = String(err.message) === 'unauthorized' ? 'Mali ang admin key.'
+        : String(err.message) === 'missing group' ? 'Pakipalitan muna ang Apps Script (bagong bersyon) para gumana ito.'
+        : 'Hindi na-save. Pakisubukang muli.';
+    }
+  }
+
+  /* ---------- add a new group, or more people to a group ---------- */
+  let addTarget = null; // null = new group, otherwise the group to add to
+  function addRow(required) {
+    const row = document.createElement('div');
+    row.className = 'add-row';
+    const name = document.createElement('input');
+    name.type = 'text'; name.maxLength = 150;
+    name.placeholder = required ? 'Pangalan ng pangunahing bisita' : 'Pangalan ng kasama (blangko = hindi pa alam)';
+    if (required) name.required = true;
+    const role = document.createElement('select');
+    role.setAttribute('aria-label', 'Papel');
+    [['', 'Walang papel (bisita)']].concat(ROLE_CHOICES.map((r) => [r, r])).forEach(([v, t]) => {
+      const o = document.createElement('option'); o.value = v; o.textContent = t; role.appendChild(o);
+    });
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Alisin ang hanay');
+    x.disabled = !!required;
+    x.addEventListener('click', () => row.remove());
+    row.append(name, role, x);
+    $('addRows').appendChild(row);
+    return name;
+  }
+  function openAdd(group, label) {
+    addTarget = group || null;
+    $('addRows').innerHTML = '';
+    $('addMsg').textContent = '';
+    $('addTitle').textContent = group ? 'Magdagdag sa Grupo ni ' + label : 'Bagong grupo ng bisita';
+    $('addHint').textContent = group
+      ? 'Iwanang blangko ang pangalan kung hindi pa alam — ang bisita na ang magsusulat nito sa RSVP.'
+      : 'Ang unang pangalan ang pangunahing bisita. Iwanang blangko ang pangalan ng kasama kung hindi pa alam — ang bisita na ang magsusulat nito.';
+    const first = addRow(!group);
+    $('addPanel').hidden = false;
+    $('addPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => first.focus(), 250);
+  }
+  $('addGroupBtn').addEventListener('click', () => openAdd(null));
+  $('addMoreBtn').addEventListener('click', () => addRow(false).focus());
+  $('addCancelBtn').addEventListener('click', () => { $('addPanel').hidden = true; });
+
+  // every name already on the list (with any fixed spelling), to stop adding someone twice
+  function findListed(name) {
+    const n = norm(name);
+    for (const v of view) for (const p of v.people) if (p.name && (norm(p.name) === n || norm(p.orig) === n)) return v.group;
+    return '';
+  }
+
+  $('addPanel').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('addMsg');
+    const stamp = Date.now().toString(36);
+    const people = [...$('addRows').querySelectorAll('.add-row')].map((row, i) => {
+      const name = row.querySelector('input').value.trim().replace(/\s+/g, ' ');
+      return { key: 'add-' + stamp + '-' + i, name, slot: name ? '' : 'Kasama', role: row.querySelector('select').value };
+    });
+    if (!people.length) { msg.textContent = 'Walang taong idadagdag.'; return; }
+    if (!addTarget && !people[0].name) { msg.textContent = 'Pakisulat ang pangalan ng pangunahing bisita.'; return; }
+    const seen = new Set();
+    for (const p of people) {
+      if (!p.name) continue;
+      const dupe = findListed(p.name);
+      if (dupe) { msg.textContent = 'Nasa listahan na si ' + p.name + ' (Grupo ni ' + dupe + ').'; return; }
+      if (seen.has(norm(p.name))) { msg.textContent = 'Dalawang beses nakasulat si ' + p.name + '.'; return; }
+      seen.add(norm(p.name));
+    }
+    let id, group;
+    if (addTarget) { id = addTarget.id; group = addTarget.sheetTitle || addTarget.title; }
+    else {
+      group = people[0].name;
+      id = norm(group);
+      const ids = new Set(groups.map((g) => g.id));
+      for (let i = 2; ids.has(id); i++) id = norm(group) + ' ' + i;
+    }
+    msg.textContent = 'Sine-save...';
+    try {
+      if (!endpoint) {
+        const list = JSON.parse(localStorage.getItem(ADDED_LOCAL) || '[]');
+        people.forEach((p) => list.push({ id, group, key: p.key, name: p.name, slot: p.slot, role: p.role }));
+        localStorage.setItem(ADDED_LOCAL, JSON.stringify(list));
+        mergeAdded(list);
+      } else {
+        const res = await fetch(endpoint, { method: 'POST', body: JSON.stringify({ action: 'addGuests', adminKey, id, group, people }) });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'error');
+        mergeAdded(data.added);
+      }
+      $('addPanel').hidden = true;
+      build(lastRows);
+    } catch (err) {
+      msg.textContent = String(err.message) === 'unauthorized' ? 'Mali ang admin key.'
+        : String(err.message) === 'missing group' ? 'Pakipalitan muna ang Apps Script (bagong bersyon) para gumana ito.'
+        : 'Hindi na-save. Pakisubukang muli.';
+    }
+  });
+
+  // only guests added on this page can be removed here
+  function delButton(p) {
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'del-guest'; del.textContent = '🗑';
+    const who = p.name || p.slot;
+    del.title = 'Alisin sa listahan'; del.setAttribute('aria-label', 'Alisin si ' + who + ' sa listahan');
+    del.addEventListener('click', async () => {
+      if (!confirm('Alisin si ' + who + ' sa listahan ng bisita?')) return;
+      try {
+        if (!endpoint) {
+          const list = JSON.parse(localStorage.getItem(ADDED_LOCAL) || '[]').filter((a) => !(a.id === p.id && a.key === p.key));
+          localStorage.setItem(ADDED_LOCAL, JSON.stringify(list));
+          mergeAdded(list);
+        } else {
+          const res = await fetch(endpoint, { method: 'POST', body: JSON.stringify({ action: 'removeGuest', adminKey, id: p.id, key: p.key }) });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'error');
+          mergeAdded(data.added);
+        }
+        build(lastRows);
+      } catch (err) { alert('Hindi naalis. Pakisubukang muli.'); }
+    });
+    return del;
   }
 
   $('tabs').addEventListener('click', (e) => {

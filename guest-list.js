@@ -42,7 +42,7 @@ const GUEST_GROUPS = [
   ["Chief Engr Alfredo Haboc", {"slot": "Asawa (Wife)"}],
   ["Arlyn Baruga", {"slot": "Asawa (Husband)"}],
   ["Capt Dante Tamayo", {"slot": "Asawa (Wife)"}],
-  ["Capt Allan Cortes", {"slot": "Asawa (Wife)"}],
+  ["Capt Alex Cortez", {"slot": "Asawa (Wife)"}],
   ["Capt Edwin Miranda", {"slot": "Asawa (Wife)"}],
   ["Eligio Tambong", "Josephine Relox"],
   ["Tessie Pabalinas", {"slot": "Asawa (Husband)"}],
@@ -104,7 +104,7 @@ const GUEST_ROLES = {
   "Ruben Escobar": "Ninong",
   "Reggie Ablao": "Ninong",
   "Chief Engr Alfredo Haboc": "Ninong",
-  "Capt Allan Cortes": "Ninong",
+  "Capt Alex Cortez": "Ninong",
   "Capt Edwin Miranda": "Ninong",
   "Eligio Tambong": "Ninong",
   "Capt Dante Tamayo": "Ninong",
@@ -153,4 +153,9 @@ const GUEST_ROLES = {
   "Bella Akhira Mondrano": "Flower Girl",
   "Christian Dano": "Banner Bearer",
   "John Chris Bernardo": "Banner Bearer",
+};
+
+// Renamed guests: new name → name they had before. Keeps answers they already sent linked to them.
+const GUEST_RENAMED = {
+  "Capt Alex Cortez": "Capt Allan Cortes",
 };

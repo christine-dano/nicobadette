@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=Pinyon+Script&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body class="locked">
 
@@ -510,6 +510,15 @@
     <p class="script section-script light">Sana ay makasama namin kayo</p>
     <h2>RSVP</h2>
     <p class="rsvp-copy">Hanapin ang inyong pangalan — o ang pangalan ng sinuman sa inyong grupo — upang makita ang inyong paanyaya at ipaalam kung sino-sino ang makadadalo.</p>
+    <div class="rsvp-notice">
+      <p class="notice-title">MAHALAGANG PAALALA</p>
+      <p class="notice-date" id="rsvpDeadline">Pakisagot po ang RSVP hanggang <b>Enero 8, 2027</b>. Hanggang sa araw na iyon, maaari pa ring baguhin ang inyong tugon.</p>
+      <ul class="notice-list">
+        <li>Paumanhin po, ngunit <b>hindi namin matatanggap ang mga bisitang walang RSVP</b>.</li>
+        <li><b>Hindi na kami tatanggap ng tugon pagkatapos ng Enero 8, 2027</b>, at hindi na rin mababago ang mga naipadalang tugon.</li>
+      </ul>
+      <p class="notice-thanks">Salamat po sa inyong pag-unawa.</p>
+    </div>
   </div>
 
   <div class="rsvp-card reveal">
@@ -548,11 +557,19 @@
       <p class="form-msg" id="respondMsg" role="status"></p>
     </form>
 
+    <!-- AFTER THE DEADLINE (January 8, 2027) -->
+    <div class="rsvp-step rsvp-closed" id="stepClosed" hidden>
+      <svg class="thanks-bloom" aria-hidden="true"><use href="#bloom"/></svg>
+      <p class="script">Sarado na ang RSVP</p>
+      <p>Natapos na ang pagtanggap ng tugon noong Enero 8, 2027. Kung may katanungan o pagbabago po, makipag-ugnayan lamang po nang direkta kina Nico at Badette.</p>
+    </div>
+
     <div class="rsvp-step rsvp-thanks" id="stepThanks" hidden>
       <svg class="thanks-bloom" aria-hidden="true"><use href="#bloom"/></svg>
       <p class="script" id="thanksTitle">Maraming salamat!</p>
       <p id="thanksText"></p>
       <button type="button" class="link-btn" id="changeBtn">Baguhin ang aking tugon</button>
+      <p class="locked-note" id="lockedNote" hidden>Sarado na ang RSVP mula Enero 8, 2027, kaya hindi na mababago ang tugong ito.</p>
     </div>
   </div>
 </section>
@@ -584,7 +601,7 @@
   <a class="music-label" href="#song"><b>Palagi</b><span>TJ Monterde &amp; KZ Tandingan</span></a>
 </div>
 
-<script src="guest-list.js?v=8"></script>
-<script src="script.js?v=10"></script>
+<script src="guest-list.js?v=9"></script>
+<script src="script.js?v=15"></script>
 </body>
 </html>

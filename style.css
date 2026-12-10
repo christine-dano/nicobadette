@@ -785,3 +785,27 @@ footer span{color:var(--gold-soft)}
 .member-slot .member-role{margin-left:8px;font-style:normal;vertical-align:2px}
 .member-name{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px}
 .member-name>b,.member-name>.member-slot,.member-name>input{flex-basis:100%}
+
+/* RSVP deadline (January 8, 2027) */
+.rsvp-copy{margin-bottom:14px}
+.rsvp-deadline{display:inline-block;font:italic 17px/1.5 var(--serif);color:#f3e6c8;background:#ffffff14;border:1px solid #d9cba855;border-radius:999px;padding:8px 18px;margin:0 auto 36px;max-width:560px}
+.rsvp-deadline b{font-style:normal;font-weight:600;color:#fff}
+.rsvp-closed{text-align:center;align-items:center;padding:10px 0}
+.rsvp-closed .thanks-bloom{width:46px;height:46px;fill:var(--gold-soft);color:var(--gold-soft)}
+.rsvp-closed .script{font-size:clamp(40px,7vw,54px);margin:0;color:#fff;line-height:1.2}
+.rsvp-closed p:not(.script){font:19px/1.6 var(--serif);color:#e6dcc8;margin:6px 0 0;max-width:440px}
+.locked-note{font:italic 16px/1.5 var(--serif);color:#e6dcc8;margin:6px 0 0;max-width:420px}
+@media (max-width:640px){.rsvp-deadline{border-radius:16px;font-size:16px}}
+
+/* RSVP reminder box: deadline + no RSVP, no entry */
+.rsvp-notice{max-width:560px;margin:0 auto 38px;padding:18px 24px 16px;border-radius:18px;background:#ffffff12;border:1px solid #d9cba866;text-align:center}
+.rsvp-notice .notice-title{font:600 10px var(--sans);letter-spacing:3px;color:var(--gold-soft);margin:0 0 8px}
+.rsvp-notice .notice-date{font:19px/1.5 var(--serif);color:#fff;margin:0}
+.rsvp-notice .notice-date b{font-weight:600;color:#f3e6c8;white-space:nowrap}
+.rsvp-notice .notice-date.closed{font-weight:600;color:#f3e6c8}
+.rsvp-notice .notice-list{list-style:none;margin:12px 0 0;padding:12px 0 0;border-top:1px solid #d9cba844;display:flex;flex-direction:column;gap:6px}
+.rsvp-notice .notice-list li{font:17px/1.5 var(--serif);color:#e6dcc8}
+.rsvp-notice .notice-list li::before{content:"✦";color:var(--gold-soft);font-size:10px;margin-right:8px;vertical-align:2px}
+.rsvp-notice .notice-list b{font-weight:600;color:#fff}
+.rsvp-notice .notice-thanks{font:italic 16px var(--serif);color:var(--gold-soft);margin:10px 0 0}
+@media (max-width:640px){.rsvp-notice{padding:16px 16px 14px}.rsvp-notice .notice-date{font-size:17.5px}.rsvp-notice .notice-list li{font-size:16px}}

@@ -216,17 +216,76 @@
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  const ROLES = typeof GUEST_ROLES !== 'undefined' ? GUEST_ROLES : {}; // Ninong/Ninang, entourage, parents
-  const groups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
+  const ROLES = typeof GUEST_ROLES !== 'undefined' ? GUEST_ROLES : {};          // Ninong/Ninang, entourage, parents
+  const RENAMED = typeof GUEST_RENAMED !== 'undefined' ? GUEST_RENAMED : {};     // new name → old name
+  const baseGroups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
     const members = list.map((m, mi) => (typeof m === 'string'
-      ? { name: m.trim(), slot: '', key: norm(m), role: ROLES[m.trim()] || '' }
+      ? { name: m.trim(), orig: m.trim(), slot: '', key: norm(RENAMED[m.trim()] || m), role: ROLES[m.trim()] || '' }
       : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi, role: (m && m.role) || '' }));
     const title = members[0].name || 'Grupo ' + (gi + 1);
-    return { id: norm(title), title, members };
+    const sheetTitle = RENAMED[title] || title; // a renamed guest keeps the group name their answers were saved under
+    return { id: norm(sheetTitle), title, sheetTitle, members };
   });
-  const byId = new Map(groups.map((g) => [g.id, g]));
+  const groups = [];
+  const byId = new Map();
   const index = [];
-  groups.forEach((g) => g.members.forEach((m) => { if (m.name) index.push({ name: m.name, n: norm(m.name), group: g, role: m.role }); }));
+  function buildIndex() {
+    index.length = 0;
+    groups.forEach((g) => g.members.forEach((m) => {
+      // alt = the spelling in guest-list.js, so the old spelling still finds the guest after a name fix
+      if (m.name) index.push({ name: m.name, n: norm(m.name), alt: norm(m.orig), group: g, role: m.role });
+    }));
+  }
+
+  // Changes made on responses.html are kept in the Google Sheet and applied here, so they show right away
+  // without editing guest-list.js: corrected names ("Pangalan" tab) and added groups/guests ("Dagdag na
+  // Bisita" tab). Answers stay linked by each person's key.
+  const EXTRA_CACHE = 'nb_guest_extra_v1';
+  function applyExtra(extra) {
+    const names = (extra && extra.names) || [];
+    const added = (extra && extra.added) || [];
+    groups.length = 0;
+    byId.clear();
+    baseGroups.forEach((g) => { const c = Object.assign({}, g, { members: g.members.map((m) => Object.assign({}, m)) }); groups.push(c); byId.set(c.id, c); });
+    added.forEach((a) => {
+      let g = byId.get(a.id);
+      if (!g) { g = { id: a.id, title: a.group, sheetTitle: a.group, members: [] }; groups.push(g); byId.set(a.id, g); }
+      g.members.push(a.name
+        ? { name: a.name, orig: a.name, slot: '', key: a.key, role: a.role || '' }
+        : { name: '', slot: a.slot || 'Kasama', key: a.key, role: a.role || '' });
+    });
+    const fix = {};
+    names.forEach((n) => { fix[n.id + '|' + n.key] = n.name; });
+    groups.forEach((g) => {
+      g.members.forEach((m) => { if (m.orig) m.name = fix[g.id + '|' + m.key] || m.orig; });
+      if (g.members[0] && g.members[0].orig) g.title = g.members[0].name;
+    });
+    buildIndex();
+  }
+  try { applyExtra(JSON.parse(localStorage.getItem(EXTRA_CACHE) || 'null')); } catch (_) { applyExtra(null); }
+  (function loadExtra() {
+    let req;
+    if (endpoint) {
+      req = fetch(endpoint + '?action=names&t=' + Date.now()).then((r) => r.json())
+        .then((d) => (d && d.ok ? { names: d.names || [], added: d.added || [] } : null));
+    } else { // test mode: changes made on responses.html in this browser
+      req = Promise.resolve({ names: JSON.parse(localStorage.getItem('nb_names_local') || '[]'), added: JSON.parse(localStorage.getItem('nb_added_local') || '[]') });
+    }
+    req.then((extra) => {
+      if (!extra) return;
+      localStorage.setItem(EXTRA_CACHE, JSON.stringify(extra));
+      applyExtra(extra);
+      // guest is already answering: update the names in place (keeps the choices they picked)
+      const fresh = current && byId.get(current.id);
+      if (fresh && !stepRespond.hidden) {
+        memberList.querySelectorAll('.member').forEach((row, i) => {
+          const b = row.querySelector('.member-name > b');
+          const m = current.members[i] && fresh.members.find((x) => x.key === current.members[i].key);
+          if (b && m && m.name) b.textContent = m.name;
+        });
+      }
+    }).catch(() => { /* keep the list from guest-list.js */ });
+  })();
 
   const searchInput = $('nameSearch');
   const sugList = $('nameSuggestions');
@@ -234,6 +293,23 @@
   const stepFind = $('stepFind');
   const stepRespond = $('stepRespond');
   const stepThanks = $('stepThanks');
+  const stepClosed = $('stepClosed');
+
+  // RSVP deadline: guests can answer or change their answer until the end of January 8, 2027
+  // (Philippine time). After that the form closes. The Apps Script checks the same date.
+  const RSVP_CLOSES = new Date('2027-01-09T00:00:00+08:00');
+  const rsvpClosed = () => Date.now() >= RSVP_CLOSES.getTime();
+  function closeRsvp() {
+    current = null;
+    stepFind.hidden = true;
+    stepRespond.hidden = true;
+    $('rsvpDeadline').textContent = 'Sarado na ang RSVP mula Enero 8, 2027.';
+    $('rsvpDeadline').classList.add('closed');
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null'); } catch (_) { /* ignore */ }
+    if (saved && saved.members) { stepClosed.hidden = true; showThanks(saved); }  // they answered: show it, locked
+    else { stepThanks.hidden = true; stepClosed.hidden = false; }
+  }
   const memberList = $('memberList');
   const respondMsg = $('respondMsg');
   const submitBtn = $('submitBtn');
@@ -249,7 +325,9 @@
     const words = nq.split(' ');
     return index.filter((e) => {
       const parts = e.n.split(' ');
-      return e.n.includes(nq) || words.every((w) => parts.some((p) => p.startsWith(w)));
+      const alt = e.alt.split(' ');
+      return e.n.includes(nq) || e.alt.includes(nq) || words.every((w) => parts.some((p) => p.startsWith(w)))
+        || words.every((w) => alt.some((p) => p.startsWith(w)));
     }).slice(0, 8);
   }
 
@@ -296,7 +374,7 @@
   function lookUp() {
     const q = norm(searchInput.value);
     if (!q) { findMsg.textContent = 'Pakisulat po ang inyong pangalan.'; return; }
-    const exact = index.find((e) => e.n === q);
+    const exact = index.find((e) => e.n === q || e.alt === q);
     if (exact) return chooseGroup(exact.group, exact.name);
     const m = findMatches(searchInput.value);
     if (m.length === 1) return chooseGroup(m[0].group, m[0].name);
@@ -370,6 +448,7 @@
   }
 
   function chooseGroup(group, who, previous) {
+    if (rsvpClosed()) { closeRsvp(); return; }
     current = group;
     currentWho = who || group.title;
     hideSuggestions();
@@ -401,6 +480,7 @@
   stepRespond.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!current) return;
+    if (rsvpClosed()) { closeRsvp(); return; }
     const members = [];
     for (let i = 0; i < current.members.length; i++) {
       const m = current.members[i];
@@ -412,7 +492,7 @@
       const typed = m.name ? '' : (stepRespond.querySelector('[data-slot-input="' + i + '"]').value || '').trim();
       members.push({ key: m.key, name: m.name || typed, slot: m.slot, attending: picked.value });
     }
-    const payload = { group: current.title, by: currentWho, members, message: $('message').value.trim() };
+    const payload = { group: current.sheetTitle, by: currentWho, members, message: $('message').value.trim() };
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Ipinapadala...';
@@ -424,6 +504,7 @@
       showThanks(saved);
     } catch (err) {
       console.error(err);
+      if (String(err.message) === 'closed') { closeRsvp(); return; }
       respondMsg.textContent = 'Hindi po naipadala ang inyong tugon. Pakisuri ang inyong internet at subukang muli.';
     } finally {
       submitBtn.disabled = false;
@@ -451,6 +532,9 @@
     stepFind.hidden = true;
     stepRespond.hidden = true;
     stepThanks.hidden = false;
+    const locked = rsvpClosed();
+    $('changeBtn').hidden = locked;
+    $('lockedNote').hidden = !locked;
     const yes = saved.members.filter((m) => m.attending === 'yes');
     const label = (m) => m.name || m.slot;
     if (yes.length) {
@@ -465,6 +549,7 @@
   }
 
   $('changeBtn').addEventListener('click', () => {
+    if (rsvpClosed()) { closeRsvp(); return; }
     const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
     const g = saved && byId.get(saved.groupId);
     if (!g) { stepThanks.hidden = true; stepFind.hidden = false; return; }
@@ -473,9 +558,12 @@
     chooseGroup(g, saved.by, { byKey, message: saved.message });
   });
 
-  // Returning visitor who already answered on this device
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
-    if (saved && byId.has(saved.groupId)) showThanks(saved);
-  } catch (_) { /* ignore */ }
+  // After the deadline the form stays closed; before it, a returning visitor sees their answer
+  if (rsvpClosed()) closeRsvp();
+  else {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null');
+      if (saved && byId.has(saved.groupId)) showThanks(saved);
+    } catch (_) { /* ignore */ }
+  }
 })();
