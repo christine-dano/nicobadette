@@ -93,7 +93,7 @@
         <button data-f="wait">Wala pang tugon</button>
       </div>
       <div class="tools">
-        <input type="search" id="filterText" placeholder="Hanapin ang pangalan o grupo...">
+        <input type="search" id="filterText" placeholder="Hanapin ang pangalan, grupo o papel...">
         <button class="btn btn-outline" id="refreshBtn" type="button">I-refresh</button>
         <button class="btn btn-solid" id="csvBtn" type="button">I-download (CSV)</button>
       </div>
@@ -117,8 +117,10 @@
   td.member-cell{padding-left:30px}
   td.member-cell i{color:var(--muted)}
   td.member-cell .slot{display:block;font:italic 12px var(--sans);color:var(--muted)}
+  td.member-cell .role{display:inline-block;margin-top:4px;font:600 9.5px var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--forest);border:1px solid #cdbf9f;border-radius:999px;padding:2px 8px}
+  td.member-cell .role.sponsor{background:#efe2c4;border-color:#c9ad74}
 </style>
-<script src="guest-list.js?v=7"></script>
+<script src="guest-list.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -127,10 +129,11 @@
   const LOCAL_KEY = 'nb_rsvp_local_v2';
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const ROLES = typeof GUEST_ROLES !== 'undefined' ? GUEST_ROLES : {};
   const groups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
     const members = list.map((m, mi) => (typeof m === 'string'
-      ? { name: m.trim(), slot: '', key: norm(m) }
-      : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi }));
+      ? { name: m.trim(), slot: '', key: norm(m), role: ROLES[m.trim()] || '' }
+      : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi, role: (m && m.role) || '' }));
     const title = members[0].name || 'Grupo ' + (gi + 1);
     return { id: norm(title), title, members };
   });
@@ -160,7 +163,7 @@
         const k = g.id + '|' + m.key;
         const r = byKey.get(k);
         if (r) { used.add(k); info = info || r; }
-        return { name: m.name || (r && r.name) || '', slot: m.slot, status: r ? (r.attending === 'yes' ? 'yes' : 'no') : 'wait', time: r ? r.time : '' };
+        return { name: m.name || (r && r.name) || '', slot: m.slot, role: m.role, status: r ? (r.attending === 'yes' ? 'yes' : 'no') : 'wait', time: r ? r.time : '' };
       });
       return { group: g.title, info, people, onList: true };
     });
@@ -169,7 +172,7 @@
       const k = norm(r.group) + '|' + r.key;
       if (used.has(k)) return;
       if (!extra.has(r.group)) extra.set(r.group, { group: r.group, info: r, people: [], onList: false });
-      extra.get(r.group).people.push({ name: r.name, slot: '', status: r.attending === 'yes' ? 'yes' : 'no', time: r.time });
+      extra.get(r.group).people.push({ name: r.name, slot: '', role: '', status: r.attending === 'yes' ? 'yes' : 'no', time: r.time });
     });
     view = view.concat([...extra.values()]);
 
@@ -202,7 +205,7 @@
     let shown = 0;
     view.forEach((v) => {
       const groupHit = q && norm(v.group).includes(q);
-      const people = v.people.filter((p) => (filter === 'all' || p.status === filter) && (!q || groupHit || norm(p.name + ' ' + p.slot).includes(q)));
+      const people = v.people.filter((p) => (filter === 'all' || p.status === filter) && (!q || groupHit || norm(p.name + ' ' + p.slot + ' ' + (p.role || '')).includes(q)));
       if (!people.length) return;
       shown++;
       const gr = document.createElement('tr');
@@ -233,6 +236,7 @@
         } else {
           const i = document.createElement('i'); i.textContent = p.slot + ' (walang pangalan)'; td.appendChild(i);
         }
+        if (p.role) { const ro = document.createElement('span'); ro.className = 'role' + (/^Nin/.test(p.role) ? ' sponsor' : ''); ro.textContent = p.role; td.appendChild(ro); }
         tr.appendChild(td);
         const st = document.createElement('td');
         const pill = document.createElement('span');
@@ -265,8 +269,8 @@
 
   $('csvBtn').addEventListener('click', () => {
     const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const lines = [['Grupo', 'Pangalan', 'Tugon', 'Sumagot si', 'Mensahe', 'Petsa', 'Nasa listahan'].map(esc).join(',')];
-    view.forEach((v) => v.people.forEach((p) => lines.push([v.group, p.name || p.slot, LABEL[p.status], v.info ? v.info.by : '', v.info ? v.info.message : '', p.time, v.onList ? 'oo' : 'hindi'].map(esc).join(','))));
+    const lines = [['Grupo', 'Pangalan', 'Papel', 'Tugon', 'Sumagot si', 'Mensahe', 'Petsa', 'Nasa listahan'].map(esc).join(',')];
+    view.forEach((v) => v.people.forEach((p) => lines.push([v.group, p.name || p.slot, p.role || '', LABEL[p.status], v.info ? v.info.by : '', v.info ? v.info.message : '', p.time, v.onList ? 'oo' : 'hindi'].map(esc).join(','))));
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

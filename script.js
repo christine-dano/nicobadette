@@ -216,16 +216,17 @@
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
+  const ROLES = typeof GUEST_ROLES !== 'undefined' ? GUEST_ROLES : {}; // Ninong/Ninang, entourage, parents
   const groups = (typeof GUEST_GROUPS !== 'undefined' ? GUEST_GROUPS : []).map((list, gi) => {
     const members = list.map((m, mi) => (typeof m === 'string'
-      ? { name: m.trim(), slot: '', key: norm(m) }
-      : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi }));
+      ? { name: m.trim(), slot: '', key: norm(m), role: ROLES[m.trim()] || '' }
+      : { name: '', slot: String((m && m.slot) || 'Kasama'), key: 'slot-' + mi, role: (m && m.role) || '' }));
     const title = members[0].name || 'Grupo ' + (gi + 1);
     return { id: norm(title), title, members };
   });
   const byId = new Map(groups.map((g) => [g.id, g]));
   const index = [];
-  groups.forEach((g) => g.members.forEach((m) => { if (m.name) index.push({ name: m.name, n: norm(m.name), group: g }); }));
+  groups.forEach((g) => g.members.forEach((m) => { if (m.name) index.push({ name: m.name, n: norm(m.name), group: g, role: m.role }); }));
 
   const searchInput = $('nameSearch');
   const sugList = $('nameSuggestions');
@@ -261,9 +262,12 @@
       const span = document.createElement('span');
       span.textContent = m.name;
       li.appendChild(span);
-      if (m.group.title !== m.name) {
+      const notes = [];
+      if (m.role) notes.push(m.role);
+      if (m.group.title !== m.name) notes.push('Grupo ni ' + m.group.title);
+      if (notes.length) {
         const tag = document.createElement('small');
-        tag.textContent = 'Grupo ni ' + m.group.title;
+        tag.textContent = notes.join(' · ');
         li.appendChild(tag);
       }
       li.addEventListener('mousedown', (e) => { e.preventDefault(); chooseGroup(m.group, m.name); });
@@ -300,6 +304,15 @@
     findMsg.textContent = 'Paumanhin, hindi namin mahanap ang pangalang ito. Subukan ang pangalan ng kasama ninyo sa paanyaya, o makipag-ugnayan po sa amin.';
   }
 
+  // small badge with the person's role (Ninong, Ninang, Bridesmaid, ...)
+  function addRole(el, role) {
+    if (!role) return;
+    const tag = document.createElement('span');
+    tag.className = 'member-role' + (/^Nin/.test(role) ? ' sponsor' : '');
+    tag.textContent = role;
+    el.appendChild(tag);
+  }
+
   // one row per person: name (or a box to type it) + Dadalo / Hindi
   function renderMembers(group, who, previous) {
     memberList.innerHTML = '';
@@ -319,6 +332,7 @@
           me.textContent = 'Kayo';
           left.appendChild(me);
         }
+        addRole(left, m.role);
       } else {
         const label = document.createElement('label');
         label.className = 'member-slot';
@@ -331,6 +345,7 @@
         input.placeholder = 'Ilagay ang pangalan (opsyonal)';
         input.dataset.slotInput = String(i);
         if (prev && prev.name) input.value = prev.name;
+        addRole(label, m.role);
         left.appendChild(label);
         left.appendChild(input);
       }

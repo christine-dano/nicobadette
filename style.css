@@ -763,3 +763,25 @@ footer span{color:var(--gold-soft)}
   border:8px solid #fffdf8;box-shadow:0 0 0 1px #ddd3bf,0 24px 50px -28px #3a4f4b88}
 .film video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 @media (max-width:640px){.film{margin-top:50px;border-width:5px;border-radius:12px}}
+
+/* =================== GIFTS: the couple prefers monetary gifts =================== */
+.gift-section{background:linear-gradient(180deg,#eef1ea 0%,var(--cream) 100%);padding-top:90px;padding-bottom:100px}
+.gift-card{position:relative;max-width:720px;margin:0 auto;padding:54px 48px 46px;border-radius:22px;background:#fffdf8;
+  border:1px solid #e6dcc8;box-shadow:0 30px 60px -40px #3a4f4b88}
+.gift-card::before{content:"";position:absolute;inset:10px;border:1px solid #a6865433;border-radius:16px;pointer-events:none}
+.gift-icon{width:78px;height:58px;margin:0 auto 18px}
+.gift-icon svg{width:100%;height:100%;fill:#f5f0e4;stroke:var(--gold);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.gift-icon .seal{fill:var(--forest);stroke:#c9ad74}
+.gift-icon .heart{fill:#f3e6c8;stroke:none}
+.gift-card h2{font-size:clamp(28px,3.8vw,40px)}
+.gift-card .body-copy{margin-top:16px}
+.gift-card .body-copy b{color:var(--forest);font-weight:600}
+.gift-thanks{font:italic 18px var(--serif);color:var(--gold);margin:22px 0 0}
+@media (max-width:640px){.gift-section{padding:70px 6% 80px}.gift-card{padding:42px 22px 36px}.gift-card .body-copy{font-size:17.5px}}
+
+/* RSVP: role badge (Ninong/Ninang, entourage, parents) */
+.member-role{display:inline-block;font:600 9.5px var(--sans);letter-spacing:1.4px;text-transform:uppercase;color:#f3e6c8;border:1px solid #d9cba899;border-radius:999px;padding:2px 8px}
+.member-role.sponsor{background:#c9ad74;border-color:#c9ad74;color:#2f3f3b}
+.member-slot .member-role{margin-left:8px;font-style:normal;vertical-align:2px}
+.member-name{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px}
+.member-name>b,.member-name>.member-slot,.member-name>input{flex-basis:100%}
